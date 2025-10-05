@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+import 'package:visamanager/utils/app_colors.dart';
+import 'package:visamanager/utils/app_responsive.dart';
+
+/// ✅ Reusable InputDecoration builder
+InputDecoration buildAppInputDecoration({
+  required BuildContext context,
+  required String hintText,
+  required IconData prefixIcon,
+  Widget? suffixIcon,
+  String? prefixText,
+}) {
+  final w = Responsive.screenWidth(context);
+  final h = Responsive.screenHeight(context);
+
+  return InputDecoration(
+    hintText: hintText,
+    prefixIcon: Icon(prefixIcon, color: AppColors.primaryColor, size: w * 0.06),
+    suffixIcon: suffixIcon,
+    prefixText: prefixText,
+    prefixStyle: TextStyle(
+      fontWeight: FontWeight.bold,
+      color: Colors.black,
+      fontSize: w * 0.04,
+    ),
+    filled: true,
+    fillColor: Colors.grey[200],
+    contentPadding: EdgeInsets.symmetric(
+      horizontal: w * 0.05,
+      vertical: h * 0.02,
+    ),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(w * 0.08),
+      borderSide: BorderSide.none,
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(w * 0.08),
+      borderSide: BorderSide(color: Colors.grey.shade400, width: w * 0.0025),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(w * 0.08),
+      borderSide: BorderSide(color: AppColors.primaryColor, width: w * 0.004),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(w * 0.08),
+      borderSide: BorderSide(color: Colors.red, width: w * 0.004),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(w * 0.08),
+      borderSide: BorderSide(color: Colors.red, width: w * 0.004),
+    ),
+  );
+}
+
+/// ✅ Generic TextField (normal / password)
+class CustomTextField extends StatefulWidget {
+  final TextEditingController controller;
+  final String hintText;
+  final IconData icon;
+  final String? Function(String?)? validator;
+  final TextInputType keyboardType;
+  final bool isPassword;
+  final bool enabled;
+
+  const CustomTextField({
+    super.key,
+    required this.controller,
+    required this.hintText,
+    required this.icon,
+    this.validator,
+    this.keyboardType = TextInputType.text,
+    this.isPassword = false,
+    this.enabled = true,
+  });
+
+  @override
+  State<CustomTextField> createState() => _CustomTextFieldState();
+}
+
+class _CustomTextFieldState extends State<CustomTextField> {
+  bool _obscureText = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = Responsive.screenWidth(context);
+
+    return TextFormField(
+      controller: widget.controller,
+      enabled: widget.enabled,
+      keyboardType: widget.keyboardType,
+      obscureText: widget.isPassword ? _obscureText : false,
+      validator: widget.validator,
+      decoration: buildAppInputDecoration(
+        context: context,
+        hintText: widget.hintText,
+        prefixIcon: widget.icon,
+        suffixIcon: widget.isPassword
+            ? IconButton(
+                icon: Icon(
+                  _obscureText ? Icons.visibility_off : Icons.visibility,
+                  color: Colors.grey,
+                  size: w * 0.055,
+                ),
+                onPressed: () => setState(() => _obscureText = !_obscureText),
+              )
+            : null,
+      ),
+    );
+  }
+}
+
+/// ✅ PhoneTextField (same style + +92 prefix)
+class PhoneTextField extends StatelessWidget {
+  final TextEditingController controller;
+  final String? Function(String?)? validator;
+  final bool enabled;
+
+  const PhoneTextField({
+    super.key,
+    required this.controller,
+    this.validator,
+    this.enabled = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      enabled: enabled,
+      keyboardType: TextInputType.phone,
+      maxLength: 10,
+      validator: validator,
+      decoration: buildAppInputDecoration(
+        context: context,
+        hintText: "Enter your phone number",
+        prefixIcon: Icons.phone,
+        prefixText: "+92 ",
+      ).copyWith(counterText: ""),
+    );
+  }
+}
