@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:visamanager/view/auth/auth_manager.dart';
-import 'package:visamanager/view/auth/login_screen.dart';
-import 'package:visamanager/view/homescreen.dart';
-import 'package:visamanager/view/splash_screen.dart';
-import 'package:visamanager/view/widgets/custom_page_transition.dart';
+import 'package:visamanager/features/auth/view/auth_manager.dart';
+import 'package:visamanager/features/auth/view/login_screen.dart';
+import 'package:visamanager/features/home/view/homescreen.dart';
+import 'package:visamanager/features/splash/view/splash_screen.dart';
+import 'package:visamanager/core/widgets/custom_page_transition.dart';
 
 class AppRoutes {
   static const String splash = '/splash';

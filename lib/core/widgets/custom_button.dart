@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:visamanager/utils/app_colors.dart';
-import 'package:visamanager/utils/app_responsive.dart';
+import 'package:visamanager/core/config/app_colors.dart';
+import 'package:visamanager/core/config/app_responsive.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;

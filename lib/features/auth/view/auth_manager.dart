@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:visamanager/view/auth/login_screen.dart';
-import 'package:visamanager/view/homescreen.dart';
-import 'package:visamanager/viewmodels/auth_viewmodel.dart';
+import 'package:visamanager/features/auth/view/login_screen.dart';
+import 'package:visamanager/features/home/view/homescreen.dart';
+import 'package:visamanager/features/auth/viewmodel/auth_viewmodel.dart';
 
 class AuthManager extends StatelessWidget {
   const AuthManager({super.key});
@@ -11,10 +11,10 @@ class AuthManager extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
 
-    if (auth.user == null) {
-      return const LoginScreen();
-    } else {
+    if (auth.isAuthenticated) {
       return const Homescreen();
+    } else {
+      return const LoginScreen();
     }
   }
 }

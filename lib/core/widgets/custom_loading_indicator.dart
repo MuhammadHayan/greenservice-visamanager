@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:visamanager/utils/app_colors.dart';
+import 'package:visamanager/core/config/app_colors.dart';
 
 class LoadingUtils {
   /// Show a responsive loading dialog with only a CircularProgressIndicator

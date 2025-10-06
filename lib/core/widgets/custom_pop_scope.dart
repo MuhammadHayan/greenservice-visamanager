@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:visamanager/utils/app_colors.dart';
-import 'package:visamanager/utils/app_fonts.dart';
-import 'package:visamanager/utils/app_responsive.dart';
+import 'package:visamanager/core/config/app_colors.dart';
+import 'package:visamanager/core/config/app_fonts.dart';
+import 'package:visamanager/core/config/app_responsive.dart';
 
 class CustomPopScope extends StatelessWidget {
   const CustomPopScope({super.key, required this.content});

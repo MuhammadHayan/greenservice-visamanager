@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:visamanager/utils/app_colors.dart';
-import 'package:visamanager/utils/app_fonts.dart';
+import 'package:visamanager/core/config/app_colors.dart';
+import 'package:visamanager/core/config/app_fonts.dart';
 
 class CustomDropdownField extends StatelessWidget {
   final String label;

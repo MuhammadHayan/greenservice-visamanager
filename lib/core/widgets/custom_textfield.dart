@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:visamanager/utils/app_colors.dart';
-import 'package:visamanager/utils/app_responsive.dart';
+import 'package:visamanager/core/config/app_colors.dart';
+import 'package:visamanager/core/config/app_responsive.dart';
 
 /// ✅ Reusable InputDecoration builder
 InputDecoration buildAppInputDecoration({
