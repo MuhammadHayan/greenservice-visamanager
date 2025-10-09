@@ -37,6 +37,24 @@ class UsersViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> updateUser(UserModel user) async {
+    _setLoading(true);
+    try {
+      await _service.updateUser(user);
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<void> deleteUser(String userId) async {
+    _setLoading(true);
+    try {
+      await _service.deleteUser(userId);
+    } finally {
+      _setLoading(false);
+    }
+  }
+
   void _setLoading(bool v) {
     _isLoading = v;
     notifyListeners();

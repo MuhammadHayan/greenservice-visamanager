@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:intl/intl.dart'; // ✅ for formatting Timestamp to date
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:visamanager/core/config/app_colors.dart';
 import 'package:visamanager/core/config/app_responsive.dart';
+import 'package:visamanager/core/config/app_routes.dart';
 import 'package:visamanager/core/widgets/custom_snackbar.dart';
+import 'package:visamanager/features/agents/viewmodel/agents_viewmodel.dart';
+import 'package:visamanager/features/agents/model/agent_model.dart';
 
 class ViewUserDetailScreen extends StatelessWidget {
   final Map<String, dynamic> userData;
@@ -74,10 +78,20 @@ class ViewUserDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final agentsVm = context.watch<AgentsViewModel>();
+
+    // ✅ Find agent name from AgentsViewModel
+    final agentName = agentsVm.agents
+        .firstWhere(
+          (a) => a.id == (userData["agentId"] ?? ""),
+          orElse: () => AgentModel(id: "", name: "Unknown"),
+        )
+        .name;
+
     double fontSize = Responsive.isMobile(context) ? 14 : 16;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("User Detail"), centerTitle: true),
+      appBar: AppBar(title: const Text("User Data"), centerTitle: true),
       body: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: Responsive.screenWidth(context) * 0.05,
@@ -89,8 +103,8 @@ class ViewUserDetailScreen extends StatelessWidget {
             // ✅ User Info Header
             ListTile(
               leading: CircleAvatar(
-                backgroundColor: AppColors.secondaryColor,
-                child: Icon(Icons.person, color: AppColors.primaryColor),
+                backgroundColor: AppColors.primaryColor,
+                child: const Icon(Icons.person, color: Colors.white),
               ),
               title: Text(
                 userData["name"] ?? "N/A",
@@ -128,9 +142,11 @@ class ViewUserDetailScreen extends StatelessWidget {
               value: _formatDate(userData["cnicExpiryDate"]),
               fontSize: fontSize,
             ),
+
+            // ✅ Show agent name instead of ID
             UserDetailsCard(
               label: "Agent",
-              value: userData["agentId"] ?? "N/A",
+              value: agentName,
               fontSize: fontSize,
             ),
 
@@ -146,7 +162,7 @@ class ViewUserDetailScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pushNamed(
                       context,
-                      "/updateUser",
+                      AppRoutes.edituser,
                       arguments: {"id": userId, "data": userData},
                     );
                   },

@@ -12,6 +12,17 @@ class UsersService {
     return UserModel.fromDoc(snapshot);
   }
 
+  Future<void> updateUser(UserModel user) async {
+    if (user.id.isEmpty) {
+      throw Exception("User ID is required to update");
+    }
+    await _col.doc(user.id).update(user.toMap());
+  }
+
+  Future<void> deleteUser(String userId) async {
+    await _col.doc(userId).delete();
+  }
+
   Future<List<UserModel>> getUsersByAgent(String agentId) async {
     final snapshot = await _col.where('agentId', isEqualTo: agentId).get();
     return snapshot.docs.map((d) => UserModel.fromDoc(d)).toList();

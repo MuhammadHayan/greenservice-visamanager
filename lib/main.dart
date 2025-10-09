@@ -22,7 +22,6 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => UsersViewModel()),
         ChangeNotifierProvider(create: (_) => BottomNavProvider()),
         ChangeNotifierProvider(create: (_) => HomeProvider()),
-        // ...any other providers you need
       ],
       child: const MyApp(),
     ),

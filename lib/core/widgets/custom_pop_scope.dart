@@ -54,13 +54,13 @@ class CustomPopScope extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    CustomButton(
+                    CustomButtons(
                       text: 'No',
                       onPress: () {
                         Navigator.of(context).pop(false);
                       },
                     ),
-                    CustomButton(
+                    CustomButtons(
                       text: 'Yes',
                       onPress: () {
                         Navigator.of(context).pop(true);
@@ -79,8 +79,8 @@ class CustomPopScope extends StatelessWidget {
   }
 }
 
-class CustomButton extends StatelessWidget {
-  const CustomButton({super.key, required this.text, required this.onPress});
+class CustomButtons extends StatelessWidget {
+  const CustomButtons({super.key, required this.text, required this.onPress});
   final String text;
   final VoidCallback onPress;
 

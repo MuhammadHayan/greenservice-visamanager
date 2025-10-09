@@ -5,10 +5,11 @@ import 'package:visamanager/features/auth/view/auth_manager.dart';
 import 'package:visamanager/features/auth/view/login_screen.dart';
 import 'package:visamanager/features/home/view/bottom_navbar.dart';
 import 'package:visamanager/features/home/view/homescreen.dart';
+import 'package:visamanager/features/users/view/edit_user_screen.dart';
 import 'package:visamanager/features/users/view/view_userdetail_screen.dart';
+import 'package:visamanager/features/users/view/add_user_screen.dart';
 import 'package:visamanager/features/splash/view/splash_screen.dart';
 import 'package:visamanager/core/widgets/custom_page_transition.dart';
-import 'package:visamanager/features/users/view/add_user_screen.dart';
 
 class AppRoutes {
   static const String splash = '/splash';
@@ -18,6 +19,7 @@ class AppRoutes {
   static const String addagent = '/addAgent';
   static const String adduser = '/addUser';
   static const String viewuser = '/viewUser';
+  static const String edituser = '/edituser'; // ✅ already declared
   static const String agents = '/agents';
   static const String bottombar = '/bottombar';
 
@@ -70,10 +72,31 @@ class AppRoutes {
             transitionType: PageTransitionType.scale,
           );
         } else if (args != null) {
-          // If you passed Firestore DocumentSnapshot directly
           final doc = args as dynamic;
           return CustomPageRoute(
             page: ViewUserDetailScreen(
+              userData: doc.data() as Map<String, dynamic>,
+              userId: doc.id,
+            ),
+            transitionType: PageTransitionType.scale,
+          );
+        }
+        return _errorRoute();
+
+      case edituser: // ✅ NEW ROUTE
+        final args = settings.arguments;
+        if (args is Map<String, dynamic>) {
+          return CustomPageRoute(
+            page: UpdateUserScreen(
+              userData: args['data'] ?? {},
+              userId: args['id'] ?? '',
+            ),
+            transitionType: PageTransitionType.scale,
+          );
+        } else if (args != null) {
+          final doc = args as dynamic;
+          return CustomPageRoute(
+            page: UpdateUserScreen(
               userData: doc.data() as Map<String, dynamic>,
               userId: doc.id,
             ),
