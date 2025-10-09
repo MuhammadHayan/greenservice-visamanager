@@ -1,6 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:visamanager/features/agents/viewmodel/agents_viewmodel.dart';
+import 'package:visamanager/features/home/viewmodel/bottom_navbar_viewmodel.dart';
+import 'package:visamanager/features/home/viewmodel/home_viewmodel.dart';
+import 'package:visamanager/features/users/viewmodel/users_viewmodel.dart';
 import 'package:visamanager/firebase_options.dart';
 import 'package:visamanager/core/config/app_routes.dart';
 import 'package:visamanager/core/config/app_theme.dart';
@@ -11,8 +15,15 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AuthViewModel(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider(create: (_) => AgentsViewModel()),
+        ChangeNotifierProvider(create: (_) => UsersViewModel()),
+        ChangeNotifierProvider(create: (_) => BottomNavProvider()),
+        ChangeNotifierProvider(create: (_) => HomeProvider()),
+        // ...any other providers you need
+      ],
       child: const MyApp(),
     ),
   );
