@@ -22,19 +22,33 @@ class AgentsViewModel extends ChangeNotifier {
     });
   }
 
-  Future<void> addAgent(String name) async {
+  /// Add a new agent
+  Future<void> addAgent(String name, {String? agentType}) async {
     if (name.trim().isEmpty) return;
     _setLoading(true);
+
     try {
-      await _service.createAgent(name);
-      // _listenAgents stream will update list automatically
+      final newAgent = AgentModel(
+        id: '', // Firestore will auto-generate
+        name: name.trim(),
+        type: agentType ?? 'Partner Agent',
+        createdAt: DateTime.now(),
+      );
+
+      await _service.createAgent(newAgent);
+      // Stream listener auto-refreshes the agent list
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error adding agent: $e');
+      }
+      rethrow;
     } finally {
       _setLoading(false);
     }
   }
 
-  void _setLoading(bool v) {
-    _isLoading = v;
+  void _setLoading(bool value) {
+    _isLoading = value;
     notifyListeners();
   }
 }

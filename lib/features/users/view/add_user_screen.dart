@@ -23,6 +23,11 @@ class _AddUserScreenState extends State<AddUserScreen> {
   final _fatherName = TextEditingController();
   final _passport = TextEditingController();
   final _cnic = TextEditingController();
+  final _phone = TextEditingController();
+  final _passportStatus = TextEditingController();
+  final _country = TextEditingController();
+  final _paidFee = TextEditingController();
+  final _remainingFee = TextEditingController();
 
   final ValueNotifier<DateTime?> _passportExpiry = ValueNotifier(null);
   final ValueNotifier<DateTime?> _cnicExpiry = ValueNotifier(null);
@@ -34,6 +39,11 @@ class _AddUserScreenState extends State<AddUserScreen> {
     _fatherName.dispose();
     _passport.dispose();
     _cnic.dispose();
+    _phone.dispose();
+    _passportStatus.dispose();
+    _country.dispose();
+    _paidFee.dispose();
+    _remainingFee.dispose();
     _passportExpiry.dispose();
     _cnicExpiry.dispose();
     _selectedAgentId.dispose();
@@ -41,8 +51,9 @@ class _AddUserScreenState extends State<AddUserScreen> {
   }
 
   Future<void> _onSave(BuildContext ctx) async {
-    final usersVm = ctx.read<UsersViewModel>();
     if (!_formKey.currentState!.validate()) return;
+
+    final usersVm = ctx.read<UsersViewModel>();
 
     final model = UserModel(
       id: '',
@@ -53,6 +64,11 @@ class _AddUserScreenState extends State<AddUserScreen> {
       cnicNumber: _cnic.text.trim(),
       cnicExpiryDate: _cnicExpiry.value!,
       agentId: _selectedAgentId.value!,
+      phone: _phone.text.trim(),
+      paidFee: double.tryParse(_paidFee.text.trim()) ?? 0,
+      remainingFee: double.tryParse(_remainingFee.text.trim()) ?? 0,
+      passportStatus: _passportStatus.text.trim(),
+      country: _country.text.trim(),
     );
 
     try {
@@ -60,7 +76,7 @@ class _AddUserScreenState extends State<AddUserScreen> {
       if (!mounted) return;
       ToastUtils.showSnackbar(
         context: context,
-        message: 'User added',
+        message: 'User added successfully',
         backgroundColor: Colors.green,
       );
       Navigator.of(context).pop();
@@ -107,6 +123,7 @@ class _AddUserScreenState extends State<AddUserScreen> {
                       (v == null || v.trim().isEmpty) ? 'Required' : null,
                 ),
                 SizedBox(height: h * 0.015),
+
                 CustomTextField(
                   controller: _fatherName,
                   hintText: 'Father Name',
@@ -115,19 +132,18 @@ class _AddUserScreenState extends State<AddUserScreen> {
                       (v == null || v.trim().isEmpty) ? 'Required' : null,
                 ),
                 SizedBox(height: h * 0.015),
-                CustomTextField(
-                  controller: _passport,
-                  hintText: 'Passport Number',
-                  icon: Icons.credit_card,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
-                ),
 
-                /// Passport expiry reusable with validation
-                CustomDatePickerField(
-                  label: 'Passport expiry',
-                  controller: _passportExpiry,
-                  icon: Icons.event,
+                /// ✅ Phone field (reusable + validated)
+                PhoneTextField(
+                  controller: _phone,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) {
+                      return 'Phone number required';
+                    } else if (!RegExp(r'^[0-9]{10}$').hasMatch(v.trim())) {
+                      return 'Enter valid 10-digit phone';
+                    }
+                    return null;
+                  },
                 ),
                 SizedBox(height: h * 0.015),
 
@@ -135,20 +151,86 @@ class _AddUserScreenState extends State<AddUserScreen> {
                   controller: _cnic,
                   hintText: 'CNIC Number',
                   icon: Icons.badge,
+                  keyboardType: TextInputType.number,
                   validator: (v) =>
                       (v == null || v.trim().isEmpty) ? 'Required' : null,
-                  keyboardType: TextInputType.number,
                 ),
 
-                /// CNIC expiry reusable with validation
                 CustomDatePickerField(
-                  label: 'CNIC expiry',
+                  label: 'CNIC Expiry',
                   controller: _cnicExpiry,
                   icon: Icons.event,
                 ),
                 SizedBox(height: h * 0.015),
 
-                /// Agent dropdown reusable with validation
+                CustomTextField(
+                  controller: _passport,
+                  hintText: 'Passport Number',
+                  icon: Icons.credit_card,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                ),
+                CustomDatePickerField(
+                  label: 'Passport Expiry',
+                  controller: _passportExpiry,
+                  icon: Icons.event,
+                ),
+                SizedBox(height: h * 0.015),
+
+                /// ✅ Passport status (plain text, no dropdown)
+                CustomTextField(
+                  controller: _passportStatus,
+                  hintText: 'Passport Status (e.g., Pending, Issued)',
+                  icon: Icons.assignment_turned_in,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                ),
+                SizedBox(height: h * 0.015),
+
+                /// ✅ Country
+                CustomTextField(
+                  controller: _country,
+                  hintText: 'Country',
+                  icon: Icons.flag,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                ),
+                SizedBox(height: h * 0.015),
+
+                /// ✅ Fees
+                CustomTextField(
+                  controller: _paidFee,
+                  hintText: 'Paid Fee',
+                  icon: Icons.payments,
+                  keyboardType: TextInputType.number,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return 'Required';
+                    final value = double.tryParse(v);
+                    if (value == null || value < 0) {
+                      return 'Enter valid amount';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: h * 0.015),
+
+                CustomTextField(
+                  controller: _remainingFee,
+                  hintText: 'Remaining Fee',
+                  icon: Icons.request_page,
+                  keyboardType: TextInputType.number,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return 'Required';
+                    final value = double.tryParse(v);
+                    if (value == null || value < 0) {
+                      return 'Enter valid amount';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: h * 0.015),
+
+                /// ✅ Agent dropdown
                 CustomDropdownField<String>(
                   label: 'Assign Agent',
                   controller: _selectedAgentId,

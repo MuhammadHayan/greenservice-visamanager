@@ -8,34 +8,26 @@ import 'package:visamanager/core/config/app_routes.dart';
 import 'package:visamanager/core/widgets/custom_snackbar.dart';
 import 'package:visamanager/features/agents/viewmodel/agents_viewmodel.dart';
 import 'package:visamanager/features/agents/model/agent_model.dart';
+import 'package:visamanager/features/users/model/user_model.dart';
 
 class ViewUserDetailScreen extends StatelessWidget {
-  final Map<String, dynamic> userData;
-  final String userId;
+  final UserModel user;
 
-  const ViewUserDetailScreen({
-    super.key,
-    required this.userData,
-    required this.userId,
-  });
-
-  /// ✅ Helper to format Firestore Timestamp into "dd-MM-yyyy"
-  String _formatDate(dynamic timestamp) {
-    if (timestamp == null) return "N/A";
-    if (timestamp is Timestamp) {
-      final dateTime = timestamp.toDate();
-      return DateFormat("dd-MM-yyyy").format(dateTime);
-    }
-    return timestamp.toString();
+  const ViewUserDetailScreen({super.key, required this.user});
+  factory ViewUserDetailScreen.fromModel(UserModel user) {
+    return ViewUserDetailScreen(user: user);
   }
 
+  String _formatDate(DateTime date) => DateFormat('dd-MM-yyyy').format(date);
+
+  /// ✅ Delete user confirmation
   Future<void> _deleteUser(BuildContext context) async {
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         title: const Text("Delete User?"),
         content: Text(
-          "Are you sure you want to delete ${userData["name"]}? This cannot be undone.",
+          "Are you sure you want to delete ${user.name}? This cannot be undone.",
         ),
         actions: [
           TextButton(
@@ -44,27 +36,27 @@ class ViewUserDetailScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () async {
-              Navigator.pop(dialogCtx); // close dialog
+              Navigator.pop(dialogCtx);
               try {
                 await FirebaseFirestore.instance
                     .collection("users")
-                    .doc(userId)
+                    .doc(user.id)
                     .delete();
 
                 if (context.mounted) {
                   ToastUtils.showSnackbar(
-                    message: "${userData["name"]} deleted successfully",
-                    backgroundColor: Colors.red,
                     context: context,
+                    message: "${user.name} deleted successfully",
+                    backgroundColor: Colors.red,
                   );
-                  Navigator.pop(context); // go back after delete
+                  Navigator.pop(context);
                 }
               } catch (e) {
                 if (context.mounted) {
                   ToastUtils.showSnackbar(
+                    context: context,
                     message: "Failed to delete user: $e",
                     backgroundColor: Colors.red,
-                    context: context,
                   );
                 }
               }
@@ -79,19 +71,17 @@ class ViewUserDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final agentsVm = context.watch<AgentsViewModel>();
-
-    // ✅ Find agent name from AgentsViewModel
     final agentName = agentsVm.agents
         .firstWhere(
-          (a) => a.id == (userData["agentId"] ?? ""),
-          orElse: () => AgentModel(id: "", name: "Unknown"),
+          (a) => a.id == user.agentId,
+          orElse: () => AgentModel(id: "", name: "Unknown", type: ''),
         )
         .name;
 
-    double fontSize = Responsive.isMobile(context) ? 14 : 16;
+    final double fontSize = Responsive.isMobile(context) ? 14.0 : 16.0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("User Data"), centerTitle: true),
+      appBar: AppBar(title: const Text("User Details"), centerTitle: true),
       body: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: Responsive.screenWidth(context) * 0.05,
@@ -100,21 +90,21 @@ class ViewUserDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ✅ User Info Header
+            // ✅ Header
             ListTile(
               leading: CircleAvatar(
                 backgroundColor: AppColors.primaryColor,
                 child: const Icon(Icons.person, color: Colors.white),
               ),
               title: Text(
-                userData["name"] ?? "N/A",
+                user.name,
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: Responsive.isMobile(context) ? 18 : 22,
                 ),
               ),
               subtitle: Text(
-                userData["passportNumber"] ?? "",
+                user.passportNumber,
                 style: TextStyle(
                   fontSize: Responsive.isMobile(context) ? 12 : 14,
                   color: Colors.grey[700],
@@ -122,28 +112,57 @@ class ViewUserDetailScreen extends StatelessWidget {
               ),
             ),
 
+            // ✅ User details (same style, more fields)
             UserDetailsCard(
               label: "Father's Name",
-              value: userData["fatherName"] ?? "N/A",
+              value: user.fatherName,
               fontSize: fontSize,
             ),
             UserDetailsCard(
-              label: "Passport Expiry",
-              value: _formatDate(userData["passportExpiryDate"]),
+              label: "Phone",
+              value: user.phone,
               fontSize: fontSize,
             ),
             UserDetailsCard(
               label: "CNIC Number",
-              value: userData["cnicNumber"] ?? "N/A",
+              value: user.cnicNumber,
               fontSize: fontSize,
             ),
             UserDetailsCard(
               label: "CNIC Expiry",
-              value: _formatDate(userData["cnicExpiryDate"]),
+              value: _formatDate(user.cnicExpiryDate),
               fontSize: fontSize,
             ),
-
-            // ✅ Show agent name instead of ID
+            UserDetailsCard(
+              label: "Passport Number",
+              value: user.passportNumber,
+              fontSize: fontSize,
+            ),
+            UserDetailsCard(
+              label: "Passport Expiry",
+              value: _formatDate(user.passportExpiryDate),
+              fontSize: fontSize,
+            ),
+            UserDetailsCard(
+              label: "Passport Status",
+              value: user.passportStatus,
+              fontSize: fontSize,
+            ),
+            UserDetailsCard(
+              label: "Country",
+              value: user.country,
+              fontSize: fontSize,
+            ),
+            UserDetailsCard(
+              label: "Paid Fee",
+              value: user.paidFee.toStringAsFixed(2),
+              fontSize: fontSize,
+            ),
+            UserDetailsCard(
+              label: "Remaining Fee",
+              value: user.remainingFee.toStringAsFixed(2),
+              fontSize: fontSize,
+            ),
             UserDetailsCard(
               label: "Agent",
               value: agentName,
@@ -152,7 +171,7 @@ class ViewUserDetailScreen extends StatelessWidget {
 
             const Spacer(),
 
-            // ✅ Edit / Delete Buttons
+            // ✅ Buttons
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -162,8 +181,8 @@ class ViewUserDetailScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pushNamed(
                       context,
-                      AppRoutes.edituser,
-                      arguments: {"id": userId, "data": userData},
+                      AppRoutes.editUser,
+                      arguments: user,
                     );
                   },
                 ),
@@ -175,7 +194,6 @@ class ViewUserDetailScreen extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: Responsive.screenHeight(context) * 0.02),
           ],
         ),
       ),
@@ -183,7 +201,7 @@ class ViewUserDetailScreen extends StatelessWidget {
   }
 }
 
-/// 🔹 Reusable widget for user details
+/// 🔹 Reusable info display widget (unchanged)
 class UserDetailsCard extends StatelessWidget {
   final String label;
   final String value;

@@ -9,6 +9,11 @@ class UserModel {
   final String cnicNumber;
   final DateTime cnicExpiryDate;
   final String agentId;
+  final String phone;
+  final double paidFee;
+  final double remainingFee;
+  final String passportStatus;
+  final String country;
 
   UserModel({
     required this.id,
@@ -19,33 +24,40 @@ class UserModel {
     required this.cnicNumber,
     required this.cnicExpiryDate,
     required this.agentId,
+    required this.phone,
+    required this.paidFee,
+    required this.remainingFee,
+    required this.passportStatus,
+    required this.country,
   });
 
-  /// ✅ Factory to build UserModel from Firestore doc
   factory UserModel.fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>? ?? {};
     return UserModel.fromMap(data, doc.id);
   }
 
-  /// ✅ Build from Map (more reusable)
   factory UserModel.fromMap(Map<String, dynamic> data, String id) {
     return UserModel(
       id: id,
-      name: data['name'] as String? ?? '',
-      fatherName: data['fatherName'] as String? ?? '',
-      passportNumber: data['passportNumber'] as String? ?? '',
+      name: data['name'] ?? '',
+      fatherName: data['fatherName'] ?? '',
+      passportNumber: data['passportNumber'] ?? '',
       passportExpiryDate: (data['passportExpiryDate'] is Timestamp)
           ? (data['passportExpiryDate'] as Timestamp).toDate()
           : DateTime.now(),
-      cnicNumber: data['cnicNumber'] as String? ?? '',
+      cnicNumber: data['cnicNumber'] ?? '',
       cnicExpiryDate: (data['cnicExpiryDate'] is Timestamp)
           ? (data['cnicExpiryDate'] as Timestamp).toDate()
           : DateTime.now(),
-      agentId: data['agentId'] as String? ?? '',
+      agentId: data['agentId'] ?? '',
+      phone: data['phone'] ?? '',
+      paidFee: (data['paidFee'] ?? 0).toDouble(),
+      remainingFee: (data['remainingFee'] ?? 0).toDouble(),
+      passportStatus: data['passportStatus'] ?? '',
+      country: data['country'] ?? '',
     );
   }
 
-  /// ✅ Convert to Firestore-friendly map
   Map<String, dynamic> toMap() {
     return {
       'name': name,
@@ -55,10 +67,14 @@ class UserModel {
       'cnicNumber': cnicNumber,
       'cnicExpiryDate': Timestamp.fromDate(cnicExpiryDate),
       'agentId': agentId,
+      'phone': phone,
+      'paidFee': paidFee,
+      'remainingFee': remainingFee,
+      'passportStatus': passportStatus,
+      'country': country,
     };
   }
 
-  /// ✅ Handy for immutability
   UserModel copyWith({
     String? id,
     String? name,
@@ -68,6 +84,11 @@ class UserModel {
     String? cnicNumber,
     DateTime? cnicExpiryDate,
     String? agentId,
+    String? phone,
+    double? paidFee,
+    double? remainingFee,
+    String? passportStatus,
+    String? country,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -78,6 +99,11 @@ class UserModel {
       cnicNumber: cnicNumber ?? this.cnicNumber,
       cnicExpiryDate: cnicExpiryDate ?? this.cnicExpiryDate,
       agentId: agentId ?? this.agentId,
+      phone: phone ?? this.phone,
+      paidFee: paidFee ?? this.paidFee,
+      remainingFee: remainingFee ?? this.remainingFee,
+      passportStatus: passportStatus ?? this.passportStatus,
+      country: country ?? this.country,
     );
   }
 }

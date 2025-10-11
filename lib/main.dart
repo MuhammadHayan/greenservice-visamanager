@@ -2,8 +2,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visamanager/features/agents/viewmodel/agents_viewmodel.dart';
-import 'package:visamanager/features/home/viewmodel/bottom_navbar_viewmodel.dart';
-import 'package:visamanager/features/home/viewmodel/home_viewmodel.dart';
+import 'package:visamanager/features/bottomvabar/viewmodel/bottom_navbar_viewmodel.dart';
+import 'package:visamanager/features/partner_agents/viewmodel/partner_agents_viewmodel.dart';
+import 'package:visamanager/features/subagents/viewmodel/sub_agent_viewmodel.dart';
 import 'package:visamanager/features/users/viewmodel/users_viewmodel.dart';
 import 'package:visamanager/firebase_options.dart';
 import 'package:visamanager/core/config/app_routes.dart';
@@ -21,7 +22,8 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => AgentsViewModel()),
         ChangeNotifierProvider(create: (_) => UsersViewModel()),
         ChangeNotifierProvider(create: (_) => BottomNavProvider()),
-        ChangeNotifierProvider(create: (_) => HomeProvider()),
+        ChangeNotifierProvider(create: (_) => PartnerAgentsProvider()),
+        ChangeNotifierProvider(create: (_) => SubAgentsProvider()),
       ],
       child: const MyApp(),
     ),

@@ -42,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.pushNamedAndRemoveUntil(
         context,
-        AppRoutes.bottombar,
+        AppRoutes.bottomBar,
         (route) => false,
       );
     } on FirebaseAuthException catch (e) {

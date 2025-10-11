@@ -1,40 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:visamanager/core/config/app_colors.dart';
-import 'package:visamanager/core/config/app_responsive.dart';
-import 'package:visamanager/core/services/auth_service.dart';
+import 'package:visamanager/core/widgets/custom_appbar.dart';
 
 class AgentsScreen extends StatelessWidget {
   const AgentsScreen({super.key});
 
-  Future<void> _signOut(BuildContext context) async {
-    final authService = AuthService();
-    await authService.signOut();
-    if (context.mounted) {
-      Navigator.pushNamedAndRemoveUntil(context, "/login", (route) => false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final width = Responsive.screenWidth(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Agents"),
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        leading: Padding(
-          padding: EdgeInsets.all(width * 0.02),
-          child: Image.asset("assets/images/logo.png", fit: BoxFit.contain),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: "Sign Out",
-            onPressed: () => _signOut(context),
-          ),
-        ],
-      ),
+      appBar: CustomAppBar(title: "Agents"),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance.collection("agents").snapshots(),
         builder: (context, snapshot) {
@@ -65,6 +40,7 @@ class AgentsScreen extends StatelessWidget {
                   ),
                 ),
                 title: Text(agent["name"]),
+                subtitle: Text(agent["type"]),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete, color: Colors.red),
                   onPressed: () async {
