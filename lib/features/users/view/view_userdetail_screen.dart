@@ -5,51 +5,100 @@ import 'package:provider/provider.dart';
 import 'package:visamanager/core/config/app_colors.dart';
 import 'package:visamanager/core/config/app_responsive.dart';
 import 'package:visamanager/core/config/app_routes.dart';
+import 'package:visamanager/core/widgets/custom_appbar.dart';
+import 'package:visamanager/core/widgets/custom_dialouge.dart';
 import 'package:visamanager/core/widgets/custom_snackbar.dart';
 import 'package:visamanager/features/agents/viewmodel/agents_viewmodel.dart';
 import 'package:visamanager/features/agents/model/agent_model.dart';
 import 'package:visamanager/features/users/model/user_model.dart';
 
-class ViewUserDetailScreen extends StatelessWidget {
+class ViewUserDetailScreen extends StatefulWidget {
   final UserModel user;
 
   const ViewUserDetailScreen({super.key, required this.user});
-  factory ViewUserDetailScreen.fromModel(UserModel user) {
-    return ViewUserDetailScreen(user: user);
+  factory ViewUserDetailScreen.fromModel(UserModel user) =>
+      ViewUserDetailScreen(user: user);
+
+  @override
+  State<ViewUserDetailScreen> createState() => _ViewUserDetailScreenState();
+}
+
+class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // 🎬 Initialize fade-in animation
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+
+    _fadeAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    );
+
+    // Start fade animation
+    _controller.forward();
   }
 
-  String _formatDate(DateTime date) => DateFormat('dd-MM-yyyy').format(date);
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
-  /// ✅ Delete user confirmation
+  String _formatDate(DateTime? date) {
+    if (date == null) return "-";
+    return DateFormat('dd-MM-yyyy').format(date);
+  }
+
   Future<void> _deleteUser(BuildContext context) async {
-    showDialog(
+    await showGeneralDialog(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: const Text("Delete User?"),
-        content: Text(
-          "Are you sure you want to delete ${user.name}? This cannot be undone.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text("Cancel", style: TextStyle(color: Colors.black)),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(dialogCtx);
+      barrierDismissible: true,
+      barrierLabel: 'Delete User',
+      barrierColor: Colors.black.withValues(alpha: 0.4),
+      transitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (_, _, _) => const SizedBox.shrink(),
+      transitionBuilder: (context, animation, _, _) {
+        final fade = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeInOut,
+        );
+
+        return FadeTransition(
+          opacity: fade,
+          child: CustomDialog(
+            title: "Delete User?",
+            message:
+                "Are you sure you want to delete ${widget.user.name}? This action cannot be undone.",
+            confirmText: "Delete",
+            cancelText: "Cancel",
+            confirmColor: Colors.redAccent,
+            icon: Icons.delete_forever_rounded,
+            onConfirm: () async {
               try {
+                // Close the dialog before proceeding
+                Navigator.of(context).pop();
+
+                // Delete the user from Firestore
                 await FirebaseFirestore.instance
                     .collection("users")
-                    .doc(user.id)
+                    .doc(widget.user.id)
                     .delete();
 
                 if (context.mounted) {
                   ToastUtils.showSnackbar(
                     context: context,
-                    message: "${user.name} deleted successfully",
+                    message: "${widget.user.name} deleted successfully",
                     backgroundColor: Colors.red,
                   );
-                  Navigator.pop(context);
                 }
               } catch (e) {
                 if (context.mounted) {
@@ -61,10 +110,9 @@ class ViewUserDetailScreen extends StatelessWidget {
                 }
               }
             },
-            child: const Text("Delete", style: TextStyle(color: Colors.red)),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -73,156 +121,271 @@ class ViewUserDetailScreen extends StatelessWidget {
     final agentsVm = context.watch<AgentsViewModel>();
     final agentName = agentsVm.agents
         .firstWhere(
-          (a) => a.id == user.agentId,
+          (a) => a.id == widget.user.agentId,
           orElse: () => AgentModel(id: "", name: "Unknown", type: ''),
         )
         .name;
 
     final double fontSize = Responsive.isMobile(context) ? 14.0 : 16.0;
+    final w = Responsive.screenWidth(context);
+    final h = Responsive.screenHeight(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text("User Details"), centerTitle: true),
-      body: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: Responsive.screenWidth(context) * 0.05,
-          vertical: Responsive.screenHeight(context) * 0.03,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ✅ Header
-            ListTile(
-              leading: CircleAvatar(
-                backgroundColor: AppColors.primaryColor,
-                child: const Icon(Icons.person, color: Colors.white),
-              ),
-              title: Text(
-                user.name,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: Responsive.isMobile(context) ? 18 : 22,
+      appBar: const CustomAppBar(
+        showBackButton: true,
+        title: "User Details",
+        showLogo: false,
+        showLogout: false,
+      ),
+      body: FadeTransition(
+        opacity: _fadeAnimation,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            horizontal: w * 0.05,
+            vertical: h * 0.02,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ✅ Profile Header with Linear Gradient
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.primaryColor,
+                      AppColors.navbarselectediconcolor,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primaryColor.withValues(alpha: 0.25),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                padding: EdgeInsets.all(w * 0.04),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: w * 0.1,
+                      backgroundColor: Colors.white,
+                      child: Icon(
+                        Icons.person,
+                        size: w * 0.1,
+                        color: AppColors.primaryColor,
+                      ),
+                    ),
+                    SizedBox(width: w * 0.04),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.user.name,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: w * 0.05,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(height: h * 0.005),
+                          Text(
+                            "Passport: ${widget.user.passportNumber}",
+                            style: TextStyle(
+                              fontSize: w * 0.035,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              subtitle: Text(
-                user.passportNumber,
-                style: TextStyle(
-                  fontSize: Responsive.isMobile(context) ? 12 : 14,
-                  color: Colors.grey[700],
+
+              SizedBox(height: h * 0.03),
+
+              // ✅ User Details
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                padding: EdgeInsets.symmetric(
+                  horizontal: w * 0.05,
+                  vertical: h * 0.025,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDetailRow(
+                      "Father's Name",
+                      widget.user.fatherName,
+                      fontSize,
+                    ),
+                    _buildDetailRow("Phone", widget.user.phone, fontSize),
+                    _buildDetailRow(
+                      "CNIC Number",
+                      widget.user.cnicNumber,
+                      fontSize,
+                    ),
+                    _buildDetailRow(
+                      "CNIC Expiry",
+                      _formatDate(widget.user.cnicExpiryDate),
+                      fontSize,
+                    ),
+                    _buildDetailRow(
+                      "Passport Number",
+                      widget.user.passportNumber,
+                      fontSize,
+                    ),
+                    _buildDetailRow(
+                      "Passport Expiry",
+                      _formatDate(widget.user.passportExpiryDate),
+                      fontSize,
+                    ),
+                    _buildDetailRow(
+                      "Passport Status",
+                      widget.user.passportStatus,
+                      fontSize,
+                    ),
+                    _buildDetailRow("Country", widget.user.country, fontSize),
+                    _buildDetailRow(
+                      "Paid Fee",
+                      "PKR ${widget.user.paidFee.toStringAsFixed(2)}",
+                      fontSize,
+                    ),
+                    _buildDetailRow(
+                      "Remaining Fee",
+                      "PKR ${widget.user.remainingFee.toStringAsFixed(2)}",
+                      fontSize,
+                    ),
+                    _buildDetailRow("Agent", agentName, fontSize),
+                  ],
                 ),
               ),
-            ),
 
-            // ✅ User details (same style, more fields)
-            UserDetailsCard(
-              label: "Father's Name",
-              value: user.fatherName,
-              fontSize: fontSize,
-            ),
-            UserDetailsCard(
-              label: "Phone",
-              value: user.phone,
-              fontSize: fontSize,
-            ),
-            UserDetailsCard(
-              label: "CNIC Number",
-              value: user.cnicNumber,
-              fontSize: fontSize,
-            ),
-            UserDetailsCard(
-              label: "CNIC Expiry",
-              value: _formatDate(user.cnicExpiryDate),
-              fontSize: fontSize,
-            ),
-            UserDetailsCard(
-              label: "Passport Number",
-              value: user.passportNumber,
-              fontSize: fontSize,
-            ),
-            UserDetailsCard(
-              label: "Passport Expiry",
-              value: _formatDate(user.passportExpiryDate),
-              fontSize: fontSize,
-            ),
-            UserDetailsCard(
-              label: "Passport Status",
-              value: user.passportStatus,
-              fontSize: fontSize,
-            ),
-            UserDetailsCard(
-              label: "Country",
-              value: user.country,
-              fontSize: fontSize,
-            ),
-            UserDetailsCard(
-              label: "Paid Fee",
-              value: user.paidFee.toStringAsFixed(2),
-              fontSize: fontSize,
-            ),
-            UserDetailsCard(
-              label: "Remaining Fee",
-              value: user.remainingFee.toStringAsFixed(2),
-              fontSize: fontSize,
-            ),
-            UserDetailsCard(
-              label: "Agent",
-              value: agentName,
-              fontSize: fontSize,
-            ),
-
-            const Spacer(),
-
-            // ✅ Buttons
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.edit),
-                  label: const Text("Edit"),
-                  onPressed: () {
-                    Navigator.pushNamed(
-                      context,
-                      AppRoutes.editUser,
-                      arguments: user,
-                    );
-                  },
-                ),
-                ElevatedButton.icon(
-                  icon: const Icon(Icons.delete),
-                  label: const Text("Delete"),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                  onPressed: () => _deleteUser(context),
-                ),
-              ],
-            ),
-          ],
+              SizedBox(height: h * 0.04),
+              // ✅ Action Buttons with Gradient Edit Button
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primaryColor,
+                            AppColors.navbarselectediconcolor,
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primaryColor.withValues(
+                              alpha: 0.3,
+                            ),
+                            blurRadius: 6,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: ElevatedButton.icon(
+                        icon: const Icon(Icons.edit, color: Colors.white),
+                        label: const Text(
+                          "Edit",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          padding: EdgeInsets.symmetric(vertical: h * 0.018),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.pushNamed(
+                            context,
+                            AppRoutes.editUser,
+                            arguments: widget.user,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: w * 0.05),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      icon: const Icon(Icons.delete, color: Colors.white),
+                      label: const Text(
+                        "Delete",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.redAccent,
+                        padding: EdgeInsets.symmetric(vertical: h * 0.018),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        elevation: 4,
+                        shadowColor: Colors.redAccent.withValues(alpha: 0.4),
+                      ),
+                      onPressed: () => _deleteUser(context),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
-}
 
-/// 🔹 Reusable info display widget (unchanged)
-class UserDetailsCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final double fontSize;
-
-  const UserDetailsCard({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.fontSize,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildDetailRow(String label, String value, double fontSize) {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: Responsive.screenHeight(context) * 0.01,
-      ),
-      child: Text(
-        "$label: $value",
-        style: TextStyle(fontSize: fontSize, color: Colors.black87),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 140,
+            child: Text(
+              "$label:",
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: fontSize,
+                color: AppColors.primaryColor,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value.isEmpty ? "-" : value,
+              style: TextStyle(fontSize: fontSize, color: Colors.grey[800]),
+            ),
+          ),
+        ],
       ),
     );
   }

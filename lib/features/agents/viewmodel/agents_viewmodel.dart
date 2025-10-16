@@ -12,14 +12,38 @@ class AgentsViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
   AgentsViewModel() {
+    // Real-time listener for automatic updates
     _listenAgents();
   }
 
   void _listenAgents() {
-    _service.watchAgents().listen((list) {
+    _service.watchAgents().listen(
+      (list) {
+        _agents = list;
+        notifyListeners();
+      },
+      onError: (err) {
+        if (kDebugMode) print('Agents listen error: $err');
+      },
+    );
+  }
+
+  /// One-time fetch (useful when a screen wants to ensure data is loaded)
+  Future<void> fetchAgents() async {
+    // avoid fetching if we already have agents or a fetch is in progress
+    if (_agents.isNotEmpty || _isLoading) return;
+
+    _setLoading(true);
+    try {
+      final list = await _service.getAllAgents();
       _agents = list;
       notifyListeners();
-    });
+    } catch (e) {
+      if (kDebugMode) print('Error fetching agents: $e');
+      rethrow;
+    } finally {
+      _setLoading(false);
+    }
   }
 
   /// Add a new agent
@@ -36,7 +60,7 @@ class AgentsViewModel extends ChangeNotifier {
       );
 
       await _service.createAgent(newAgent);
-      // Stream listener auto-refreshes the agent list
+      // Stream listener (_listenAgents) will update the list automatically
     } catch (e) {
       if (kDebugMode) {
         print('Error adding agent: $e');

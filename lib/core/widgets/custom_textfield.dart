@@ -15,14 +15,18 @@ InputDecoration buildAppInputDecoration({
 
   return InputDecoration(
     hintText: hintText,
-    prefixIcon: Icon(prefixIcon, color: AppColors.primaryColor, size: w * 0.06),
+    hintStyle: TextStyle(color: Colors.grey[600], fontSize: w * 0.035),
+    prefixIcon: Padding(
+      padding: EdgeInsets.only(left: w * 0.035, right: 0.0),
+      child: Icon(prefixIcon, color: AppColors.primaryColor, size: w * 0.055),
+    ),
+    prefixIconConstraints: BoxConstraints(
+      minWidth: w * 0.06, // 🧩 keeps icon tight
+      minHeight: w * 0.08,
+    ),
     suffixIcon: suffixIcon,
     prefixText: prefixText,
-    prefixStyle: TextStyle(
-      fontWeight: FontWeight.bold,
-      color: Colors.black,
-      fontSize: w * 0.04,
-    ),
+    prefixStyle: TextStyle(color: Colors.black87, fontSize: w * 0.045),
     filled: true,
     fillColor: Colors.grey[200],
     contentPadding: EdgeInsets.symmetric(
@@ -109,7 +113,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
   }
 }
 
-/// ✅ PhoneTextField (same style + +92 prefix)
 class PhoneTextField extends StatelessWidget {
   final TextEditingController controller;
   final String? Function(String?)? validator;
@@ -124,18 +127,44 @@ class PhoneTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final w = Responsive.screenWidth(context);
+
     return TextFormField(
       controller: controller,
       enabled: enabled,
       keyboardType: TextInputType.phone,
       maxLength: 10,
       validator: validator,
-      decoration: buildAppInputDecoration(
-        context: context,
-        hintText: "Enter your phone number",
-        prefixIcon: Icons.phone,
-        prefixText: "+92 ",
-      ).copyWith(counterText: ""),
+      decoration:
+          buildAppInputDecoration(
+            context: context,
+            hintText: "Enter your phone number",
+            prefixIcon: Icons.phone,
+          ).copyWith(
+            counterText: "",
+            prefixIcon: Padding(
+              padding: EdgeInsets.only(left: w * 0.035, right: w * 0.01),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.phone,
+                    color: AppColors.primaryColor,
+                    size: w * 0.055,
+                  ),
+                  SizedBox(width: w * 0.01),
+                  Text(
+                    "+92",
+                    style: TextStyle(
+                      color: Colors.black87,
+                      fontSize: w * 0.04,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
     );
   }
 }

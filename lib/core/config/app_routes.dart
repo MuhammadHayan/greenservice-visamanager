@@ -57,6 +57,7 @@ class AppRoutes {
         return CustomPageRoute(
           page: const AddUserScreen(),
           transitionType: PageTransitionType.scale,
+          settings: settings, // ✅ Add this
         );
 
       // ✅ View User Detail

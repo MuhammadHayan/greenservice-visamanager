@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visamanager/core/config/app_responsive.dart';
+import 'package:visamanager/core/widgets/custom_appbar.dart';
 import 'package:visamanager/core/widgets/custom_button.dart';
 import 'package:visamanager/core/widgets/custom_datepicker.dart';
 import 'package:visamanager/core/widgets/custom_dropdown_button.dart';
@@ -95,7 +96,7 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
         backgroundColor: Colors.green,
       );
       Navigator.of(context).pop();
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       ToastUtils.showSnackbar(
         context: context,
@@ -110,140 +111,174 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
     final agentsVm = context.watch<AgentsViewModel>();
     final w = Responsive.screenWidth(context);
     final h = Responsive.screenHeight(context);
+    final fieldWidth = (w * 0.86) / 2;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Update User"),
-        centerTitle: true,
-        forceMaterialTransparency: true,
+      appBar: const CustomAppBar(
+        showBackButton: true,
+        title: "Edit User Data",
+        showLogo: false,
+        showLogout: false,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: h * 0.03),
+        padding: EdgeInsets.symmetric(horizontal: w * 0.03, vertical: h * 0.02),
         child: Container(
-          width: w * 0.95,
-          padding: EdgeInsets.all(w * 0.04),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(25),
           ),
+          padding: EdgeInsets.symmetric(
+            horizontal: w * 0.03,
+            vertical: h * 0.03,
+          ),
           child: Form(
             key: _formKey,
-            child: Column(
+            child: Wrap(
+              runSpacing: h * 0.02,
+              spacing: 5,
               children: [
-                CustomTextField(
-                  controller: _name,
-                  hintText: 'Name',
-                  icon: Icons.person,
-                  validator: (v) => v!.isEmpty ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _name,
+                    hintText: 'Name',
+                    icon: Icons.person,
+                    validator: (v) => v!.isEmpty ? 'Required' : null,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                CustomTextField(
-                  controller: _fatherName,
-                  hintText: 'Father Name',
-                  icon: Icons.person_outline,
-                  validator: (v) => v!.isEmpty ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _fatherName,
+                    hintText: 'Father Name',
+                    icon: Icons.person_outline,
+                    validator: (v) => v!.isEmpty ? 'Required' : null,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                PhoneTextField(
-                  controller: _phone,
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return 'Phone number required';
-                    } else if (!RegExp(r'^[0-9]{10}$').hasMatch(v.trim())) {
-                      return 'Enter valid 10-digit phone';
-                    }
-                    return null;
-                  },
+                SizedBox(
+                  width: w,
+                  child: PhoneTextField(
+                    controller: _phone,
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) {
+                        return 'Phone number required';
+                      } else if (!RegExp(r'^[0-9]{10}$').hasMatch(v.trim())) {
+                        return 'Enter valid 10-digit phone';
+                      }
+                      return null;
+                    },
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                CustomTextField(
-                  controller: _cnic,
-                  hintText: 'CNIC Number',
-                  icon: Icons.badge,
-                  keyboardType: TextInputType.number,
-                  validator: (v) => v!.isEmpty ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _cnic,
+                    hintText: 'CNIC Number',
+                    icon: Icons.badge,
+                    keyboardType: TextInputType.number,
+                    validator: (v) => v!.isEmpty ? 'Required' : null,
+                  ),
                 ),
-                CustomDatePickerField(
-                  label: 'CNIC Expiry',
-                  controller: _cnicExpiry,
-                  icon: Icons.event,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomDatePickerField(
+                    label: 'CNIC Expiry',
+                    controller: _cnicExpiry,
+                    icon: Icons.event,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                CustomTextField(
-                  controller: _passport,
-                  hintText: 'Passport Number',
-                  icon: Icons.credit_card,
-                  validator: (v) => v!.isEmpty ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _passport,
+                    hintText: 'Passport Number',
+                    icon: Icons.credit_card,
+                    validator: (v) => v!.isEmpty ? 'Required' : null,
+                  ),
                 ),
-                CustomDatePickerField(
-                  label: 'Passport Expiry',
-                  controller: _passportExpiry,
-                  icon: Icons.event,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomDatePickerField(
+                    label: 'Passport Expiry',
+                    controller: _passportExpiry,
+                    icon: Icons.event,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                CustomTextField(
-                  controller: _passportStatus,
-                  hintText: 'Passport Status',
-                  icon: Icons.assignment_turned_in,
-                  validator: (v) => v!.isEmpty ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _passportStatus,
+                    hintText: 'Passport Status (Pending / Issued)',
+                    icon: Icons.assignment_turned_in,
+                    validator: (v) => v!.isEmpty ? 'Required' : null,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                CustomTextField(
-                  controller: _country,
-                  hintText: 'Country',
-                  icon: Icons.flag,
-                  validator: (v) => v!.isEmpty ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _country,
+                    hintText: 'Country',
+                    icon: Icons.flag,
+                    validator: (v) => v!.isEmpty ? 'Required' : null,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                CustomTextField(
-                  controller: _paidFee,
-                  hintText: 'Paid Fee',
-                  icon: Icons.payments,
-                  keyboardType: TextInputType.number,
-                  validator: (v) => v!.isEmpty
-                      ? 'Required'
-                      : (double.tryParse(v) == null ? 'Invalid number' : null),
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _paidFee,
+                    hintText: 'Paid Fee',
+                    icon: Icons.payments,
+                    keyboardType: TextInputType.number,
+                    validator: (v) => v!.isEmpty
+                        ? 'Required'
+                        : (double.tryParse(v) == null
+                              ? 'Invalid number'
+                              : null),
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                CustomTextField(
-                  controller: _remainingFee,
-                  hintText: 'Remaining Fee',
-                  icon: Icons.request_page,
-                  keyboardType: TextInputType.number,
-                  validator: (v) => v!.isEmpty
-                      ? 'Required'
-                      : (double.tryParse(v) == null ? 'Invalid number' : null),
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _remainingFee,
+                    hintText: 'Remaining Fee',
+                    icon: Icons.request_page,
+                    keyboardType: TextInputType.number,
+                    validator: (v) => v!.isEmpty
+                        ? 'Required'
+                        : (double.tryParse(v) == null
+                              ? 'Invalid number'
+                              : null),
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                CustomDropdownField<String>(
-                  label: 'Assign Agent',
-                  controller: _selectedAgentId,
-                  items: agentsVm.agents
-                      .map(
-                        (a) =>
-                            DropdownMenuItem(value: a.id, child: Text(a.name)),
-                      )
-                      .toList(),
+                SizedBox(
+                  width: w,
+                  child: CustomDropdownField<String>(
+                    label: 'Assigned Agent',
+                    controller: _selectedAgentId,
+                    items: agentsVm.agents
+                        .map(
+                          (a) => DropdownMenuItem(
+                            value: a.id,
+                            child: Text(a.name),
+                          ),
+                        )
+                        .toList(),
+                  ),
                 ),
-                SizedBox(height: h * 0.03),
-
-                Consumer<UsersViewModel>(
-                  builder: (_, usersVm, _) {
-                    return CustomButton(
-                      text: 'Update User',
-                      isLoading: usersVm.isLoading,
-                      onPressed: () => _onUpdate(context),
-                    );
-                  },
+                Center(
+                  child: Consumer<UsersViewModel>(
+                    builder: (_, usersVm, _) {
+                      return SizedBox(
+                        width: w,
+                        child: CustomButton(
+                          text: 'Update User',
+                          icon: Icons.update,
+                          isLoading: usersVm.isLoading,
+                          onPressed: () => _onUpdate(context),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),

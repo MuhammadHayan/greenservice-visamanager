@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:visamanager/core/config/app_colors.dart';
 import 'package:visamanager/core/config/app_responsive.dart';
+import 'package:visamanager/core/widgets/custom_appbar.dart';
 import 'package:visamanager/core/widgets/custom_button.dart';
 import 'package:visamanager/core/widgets/custom_dropdown_button.dart';
 import 'package:visamanager/core/widgets/custom_snackbar.dart';
 import 'package:visamanager/core/widgets/custom_textfield.dart';
 import 'package:visamanager/features/agents/viewmodel/agents_viewmodel.dart';
+import 'package:animate_do/animate_do.dart'; // ✅ for subtle animations
 
 class AddAgentScreen extends StatefulWidget {
   const AddAgentScreen({super.key});
@@ -62,50 +65,98 @@ class _AddAgentScreenState extends State<AddAgentScreen> {
     return Consumer<AgentsViewModel>(
       builder: (context, vm, _) {
         return Scaffold(
-          appBar: AppBar(title: const Text('Add Agent'), centerTitle: true),
-          body: SingleChildScrollView(
-            child: Container(
-              width: w * 0.92,
-              margin: EdgeInsets.symmetric(
-                vertical: h * 0.03,
-                horizontal: w * 0.08,
+          appBar: const CustomAppBar(
+            showBackButton: true,
+            title: "Add Agent",
+            showLogo: false,
+            showLogout: false,
+          ),
+          body: Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: w * 0.05,
+                vertical: h * 0.02,
               ),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    CustomTextField(
-                      controller: _nameController,
-                      hintText: 'Agent name',
-                      icon: Icons.folder,
-                      validator: (v) =>
-                          (v == null || v.trim().isEmpty) ? 'Required' : null,
-                    ),
-                    SizedBox(height: h * 0.02),
-                    CustomDropdownField<String>(
-                      label: 'Agent Type',
-                      controller: _agentTypeController,
-                      icon: Icons.people_alt_outlined,
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'Partner Agent',
-                          child: Text('Partner Agent'),
+              child: FadeInUp(
+                duration: const Duration(milliseconds: 600),
+                child: Container(
+                  padding: EdgeInsets.all(w * 0.05),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // 🔹 Header
+                        Text(
+                          "Add New Agent",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: Responsive.isMobile(context) ? 22 : 26,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primaryColor,
+                          ),
                         ),
-                        DropdownMenuItem(
-                          value: 'Sub Agent',
-                          child: Text('Sub Agent'),
+                        const SizedBox(height: 8),
+                        Text(
+                          "Enter agent details below to add a new agent.",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: Responsive.isMobile(context) ? 13 : 14,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                        SizedBox(height: h * 0.03),
+
+                        // 🔹 Agent Name
+                        CustomTextField(
+                          controller: _nameController,
+                          hintText: 'Agent Name',
+                          icon: Icons.person_outline,
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'Required'
+                              : null,
+                        ),
+                        SizedBox(height: h * 0.025),
+
+                        // 🔹 Agent Type
+                        CustomDropdownField<String>(
+                          label: 'Agent Type',
+                          controller: _agentTypeController,
+                          icon: Icons.work_outline,
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'Partner Agent',
+                              child: Text('Partner Agent'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Sub Agent',
+                              child: Text('Sub Agent'),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: h * 0.04),
+
+                        // 🔹 Save Button
+                        CustomButton(
+                          text: 'Save Agent',
+                          icon: Icons.save,
+                          isLoading: vm.isLoading,
+                          onPressed: () => _onSave(context),
                         ),
                       ],
                     ),
-
-                    SizedBox(height: h * 0.02),
-                    CustomButton(
-                      text: 'Save',
-                      isLoading: vm.isLoading,
-                      onPressed: () => _onSave(context),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visamanager/core/config/app_responsive.dart';
+import 'package:visamanager/core/widgets/custom_appbar.dart';
 import 'package:visamanager/core/widgets/custom_button.dart';
 import 'package:visamanager/core/widgets/custom_datepicker.dart';
 import 'package:visamanager/core/widgets/custom_dropdown_button.dart';
@@ -19,6 +20,8 @@ class AddUserScreen extends StatefulWidget {
 
 class _AddUserScreenState extends State<AddUserScreen> {
   final _formKey = GlobalKey<FormState>();
+
+  // Controllers
   final _name = TextEditingController();
   final _fatherName = TextEditingController();
   final _passport = TextEditingController();
@@ -29,9 +32,26 @@ class _AddUserScreenState extends State<AddUserScreen> {
   final _paidFee = TextEditingController();
   final _remainingFee = TextEditingController();
 
+  // Value Notifiers
   final ValueNotifier<DateTime?> _passportExpiry = ValueNotifier(null);
   final ValueNotifier<DateTime?> _cnicExpiry = ValueNotifier(null);
   final ValueNotifier<String?> _selectedAgentId = ValueNotifier(null);
+
+  String? _agentType;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is Map && args['agentType'] != null) {
+        setState(() {
+          _agentType = args['agentType'] as String;
+        });
+      }
+      context.read<AgentsViewModel>().fetchAgents();
+    });
+  }
 
   @override
   void dispose() {
@@ -96,161 +116,193 @@ class _AddUserScreenState extends State<AddUserScreen> {
     final w = Responsive.screenWidth(context);
     final h = Responsive.screenHeight(context);
 
+    final filteredAgents = agentsVm.agents
+        .where((a) => a.type == _agentType)
+        .toList();
+
+    final fieldWidth = (w * 0.86) / 2;
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add User'),
-        centerTitle: true,
-        forceMaterialTransparency: true,
+      appBar: const CustomAppBar(
+        showBackButton: true,
+        title: "Add User",
+        showLogo: false,
+        showLogout: false,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: h * 0.03),
+        padding: EdgeInsets.symmetric(horizontal: w * 0.03, vertical: h * 0.02),
         child: Container(
-          width: w * 0.95,
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(25),
           ),
-          padding: EdgeInsets.all(w * 0.04),
+          padding: EdgeInsets.symmetric(
+            horizontal: w * 0.03,
+            vertical: h * 0.03,
+          ),
           child: Form(
             key: _formKey,
-            child: Column(
+            child: Wrap(
+              runSpacing: h * 0.02,
+              spacing: 5,
               children: [
-                CustomTextField(
-                  controller: _name,
-                  hintText: 'Name',
-                  icon: Icons.person,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _name,
+                    hintText: 'Name',
+                    icon: Icons.person,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                CustomTextField(
-                  controller: _fatherName,
-                  hintText: 'Father Name',
-                  icon: Icons.person_outline,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
-                ),
-                SizedBox(height: h * 0.015),
-
-                /// ✅ Phone field (reusable + validated)
-                PhoneTextField(
-                  controller: _phone,
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return 'Phone number required';
-                    } else if (!RegExp(r'^[0-9]{10}$').hasMatch(v.trim())) {
-                      return 'Enter valid 10-digit phone';
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: h * 0.015),
-
-                CustomTextField(
-                  controller: _cnic,
-                  hintText: 'CNIC Number',
-                  icon: Icons.badge,
-                  keyboardType: TextInputType.number,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _fatherName,
+                    hintText: 'Father Name',
+                    icon: Icons.person_outline,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
                 ),
 
-                CustomDatePickerField(
-                  label: 'CNIC Expiry',
-                  controller: _cnicExpiry,
-                  icon: Icons.event,
+                SizedBox(
+                  width: w,
+                  child: PhoneTextField(
+                    controller: _phone,
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) {
+                        return 'Phone number required';
+                      } else if (!RegExp(r'^[0-9]{10}$').hasMatch(v.trim())) {
+                        // ✅ Only 10 digits since prefix +92 is already there
+                        return 'Enter 10-digit number';
+                      }
+                      return null;
+                    },
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _cnic,
+                    hintText: 'CNIC Number',
+                    icon: Icons.badge,
+                    keyboardType: TextInputType.number,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
+                ),
 
-                CustomTextField(
-                  controller: _passport,
-                  hintText: 'Passport Number',
-                  icon: Icons.credit_card,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomDatePickerField(
+                    label: 'CNIC Expiry',
+                    controller: _cnicExpiry,
+                    icon: Icons.event,
+                  ),
                 ),
-                CustomDatePickerField(
-                  label: 'Passport Expiry',
-                  controller: _passportExpiry,
-                  icon: Icons.event,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _passport,
+                    hintText: 'Passport Number',
+                    icon: Icons.credit_card,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
 
-                /// ✅ Passport status (plain text, no dropdown)
-                CustomTextField(
-                  controller: _passportStatus,
-                  hintText: 'Passport Status (e.g., Pending, Issued)',
-                  icon: Icons.assignment_turned_in,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomDatePickerField(
+                    label: 'Passport Expiry',
+                    controller: _passportExpiry,
+                    icon: Icons.event,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                /// ✅ Country
-                CustomTextField(
-                  controller: _country,
-                  hintText: 'Country',
-                  icon: Icons.flag,
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _passportStatus,
+                    hintText: 'Passport Status (Pending / Issued)',
+                    icon: Icons.assignment_turned_in,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
 
-                /// ✅ Fees
-                CustomTextField(
-                  controller: _paidFee,
-                  hintText: 'Paid Fee',
-                  icon: Icons.payments,
-                  keyboardType: TextInputType.number,
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Required';
-                    final value = double.tryParse(v);
-                    if (value == null || value < 0) {
-                      return 'Enter valid amount';
-                    }
-                    return null;
-                  },
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _country,
+                    hintText: 'Country',
+                    icon: Icons.flag,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                CustomTextField(
-                  controller: _remainingFee,
-                  hintText: 'Remaining Fee',
-                  icon: Icons.request_page,
-                  keyboardType: TextInputType.number,
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Required';
-                    final value = double.tryParse(v);
-                    if (value == null || value < 0) {
-                      return 'Enter valid amount';
-                    }
-                    return null;
-                  },
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _paidFee,
+                    hintText: 'Paid Fee',
+                    icon: Icons.payments,
+                    keyboardType: TextInputType.number,
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) return 'Required';
+                      final value = double.tryParse(v);
+                      if (value == null || value < 0) return 'Invalid amount';
+                      return null;
+                    },
+                  ),
                 ),
-                SizedBox(height: h * 0.015),
-
-                /// ✅ Agent dropdown
-                CustomDropdownField<String>(
-                  label: 'Assign Agent',
-                  controller: _selectedAgentId,
-                  items: agentsVm.agents
-                      .map(
-                        (a) =>
-                            DropdownMenuItem(value: a.id, child: Text(a.name)),
-                      )
-                      .toList(),
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _remainingFee,
+                    hintText: 'Remaining Fee',
+                    icon: Icons.request_page,
+                    keyboardType: TextInputType.number,
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) return 'Required';
+                      final value = double.tryParse(v);
+                      if (value == null || value < 0) return 'Invalid amount';
+                      return null;
+                    },
+                  ),
                 ),
-                SizedBox(height: h * 0.03),
 
-                Consumer<UsersViewModel>(
-                  builder: (context, usersVm, _) {
-                    return CustomButton(
-                      text: 'Save User',
-                      isLoading: usersVm.isLoading,
-                      onPressed: () => _onSave(context),
-                    );
-                  },
+                SizedBox(
+                  width: w,
+                  child: CustomDropdownField<String>(
+                    label: 'Assign ${_agentType ?? "Agent"}',
+                    controller: _selectedAgentId,
+                    items: filteredAgents
+                        .map(
+                          (a) => DropdownMenuItem<String>(
+                            value: a.id,
+                            child: Text(a.name),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
+
+                Center(
+                  child: Consumer<UsersViewModel>(
+                    builder: (context, usersVm, _) {
+                      return SizedBox(
+                        width: w,
+                        child: CustomButton(
+                          text: 'Save User',
+                          icon: Icons.save_rounded,
+                          isLoading: usersVm.isLoading,
+                          onPressed: () => _onSave(context),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
