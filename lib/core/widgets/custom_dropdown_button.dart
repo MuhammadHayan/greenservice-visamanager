@@ -63,69 +63,76 @@ class _CustomDropdownFieldState<T> extends State<CustomDropdownField<T>>
         return ValueListenableBuilder<T?>(
           valueListenable: widget.controller,
           builder: (_, value, _) {
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOut,
-              decoration: BoxDecoration(
-                color: _isDropdownOpen
-                    ? AppColors.primaryColor.withValues(alpha: 0.08)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: DropdownButtonFormField<T>(
-                initialValue: value,
-                items: widget.items,
-                icon: RotationTransition(
-                  turns: _iconRotation,
-                  child: Icon(
-                    widget.icon,
-                    color: _isDropdownOpen
-                        ? AppColors.primaryColor
-                        : Colors.grey[600],
-                  ),
+            return DropdownButtonFormField<T>(
+              initialValue: value,
+              items: widget.items,
+              dropdownColor: Colors.white,
+              borderRadius: BorderRadius.circular(w * 0.05),
+              icon: RotationTransition(
+                turns: _iconRotation,
+                child: Icon(
+                  widget.icon,
+                  color: _isDropdownOpen
+                      ? AppColors.primaryColor
+                      : Colors.grey[600],
+                  size: w * 0.06,
                 ),
-                decoration:
-                    buildAppInputDecoration(
-                      context: context,
-                      hintText: widget.hintText ?? widget.label,
-                      prefixIcon: Icons.arrow_drop_down,
-                    ).copyWith(
-                      labelText: widget.label,
-                      filled: true,
-                      fillColor: Colors.grey[200],
-                      labelStyle: TextStyle(
+              ),
+
+              // ✅ Reuse same InputDecoration as TextField
+              decoration:
+                  buildAppInputDecoration(
+                    context: context,
+                    hintText: widget.label,
+                    prefixIcon: Icons.arrow_drop_down, // For visual consistency
+                  ).copyWith(
+                    // Override only what’s specific to dropdown
+                    labelText: widget.label,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: w * 0.05,
+                      vertical: h * 0.018,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(w * 0.08),
+                      borderSide: BorderSide(
                         color: fieldState.hasError
                             ? Colors.red
-                            : AppColors.primaryColor.withValues(alpha: 0.8),
-                        fontWeight: FontWeight.w600,
-                        fontSize: w * 0.04,
-                      ),
-                      floatingLabelStyle: TextStyle(
-                        color: fieldState.hasError
-                            ? Colors.red
-                            : AppColors.primaryColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: w * 0.042,
-                      ),
-                      errorText: fieldState.hasError
-                          ? fieldState.errorText
-                          : null,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: w * 0.05,
-                        vertical: h * 0.02,
+                            : _isDropdownOpen
+                            ? AppColors.primaryColor
+                            : Colors.grey.shade400,
+                        width: w * 0.0025,
                       ),
                     ),
-                onTap: () {
-                  _toggleDropdown(!_isDropdownOpen);
-                },
-                onChanged: (val) {
-                  widget.controller.value = val;
-                  fieldState.didChange(val);
-                  _toggleDropdown(false);
-                },
-                dropdownColor: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-              ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(w * 0.08),
+                      borderSide: BorderSide(
+                        color: AppColors.primaryColor,
+                        width: w * 0.004,
+                      ),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(w * 0.08),
+                      borderSide: BorderSide(
+                        color: Colors.red,
+                        width: w * 0.004,
+                      ),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(w * 0.08),
+                      borderSide: BorderSide(
+                        color: Colors.red,
+                        width: w * 0.004,
+                      ),
+                    ),
+                    errorText: fieldState.errorText,
+                  ),
+
+              onTap: () => _toggleDropdown(!_isDropdownOpen),
+              onChanged: (val) {
+                widget.controller.value = val;
+                fieldState.didChange(val);
+                _toggleDropdown(false);
+              },
             );
           },
         );

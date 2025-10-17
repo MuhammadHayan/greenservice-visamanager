@@ -14,25 +14,46 @@ InputDecoration buildAppInputDecoration({
   final h = Responsive.screenHeight(context);
 
   return InputDecoration(
-    hintText: hintText,
-    hintStyle: TextStyle(color: Colors.grey[600], fontSize: w * 0.035),
+    labelText: hintText, // Floating label
+    alignLabelWithHint: true,
+
+    // 🟦 Label color dynamically adapts based on focus/error
+    labelStyle: TextStyle(color: Colors.grey.shade600, fontSize: w * 0.035),
+    floatingLabelStyle: WidgetStateTextStyle.resolveWith((
+      Set<WidgetState> states,
+    ) {
+      if (states.contains(WidgetState.error)) {
+        return TextStyle(color: Colors.red, fontWeight: FontWeight.w600);
+      }
+      if (states.contains(WidgetState.focused)) {
+        return TextStyle(
+          color: AppColors.primaryColor,
+          fontWeight: FontWeight.w600,
+        );
+      }
+      return TextStyle(color: Colors.grey.shade600);
+    }),
+
     prefixIcon: Padding(
       padding: EdgeInsets.only(left: w * 0.035, right: 0.0),
       child: Icon(prefixIcon, color: AppColors.primaryColor, size: w * 0.055),
     ),
     prefixIconConstraints: BoxConstraints(
-      minWidth: w * 0.06, // 🧩 keeps icon tight
+      minWidth: w * 0.06,
       minHeight: w * 0.08,
     ),
     suffixIcon: suffixIcon,
     prefixText: prefixText,
     prefixStyle: TextStyle(color: Colors.black87, fontSize: w * 0.045),
+
     filled: true,
     fillColor: Colors.grey[200],
     contentPadding: EdgeInsets.symmetric(
       horizontal: w * 0.05,
-      vertical: h * 0.02,
+      vertical: h * 0.018,
     ),
+
+    // 🟩 Border states
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(w * 0.08),
       borderSide: BorderSide.none,

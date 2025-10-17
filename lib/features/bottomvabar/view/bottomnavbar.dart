@@ -5,6 +5,7 @@ import 'package:visamanager/core/config/app_colors.dart';
 import 'package:visamanager/core/widgets/custom_pop_scope.dart';
 import 'package:visamanager/features/agents/view/agents_screen.dart';
 import 'package:visamanager/features/bottomvabar/viewmodel/bottom_navbar_viewmodel.dart';
+import 'package:visamanager/features/office/view/office.dart';
 import 'package:visamanager/features/partner_agents/view/partner_agents.dart';
 import 'package:visamanager/features/sub_agents/view/sub_agents.dart';
 
@@ -12,6 +13,11 @@ class BottomNavBar extends StatelessWidget {
   const BottomNavBar({super.key});
 
   static const _items = <_NavItem>[
+    _NavItem(
+      icon: Icons.handshake_outlined,
+      activeIcon: Icons.handshake_rounded,
+      label: 'Office',
+    ),
     _NavItem(
       icon: Icons.handshake_outlined,
       activeIcon: Icons.handshake_rounded,
@@ -25,11 +31,12 @@ class BottomNavBar extends StatelessWidget {
     _NavItem(
       icon: Icons.business_outlined,
       activeIcon: Icons.business_rounded,
-      label: 'Agents',
+      label: 'All Agents',
     ),
   ];
 
   final List<Widget> _screens = const [
+    OfficeScreen(),
     PartnerAgents(),
     SubAgents(),
     AgentsScreen(),

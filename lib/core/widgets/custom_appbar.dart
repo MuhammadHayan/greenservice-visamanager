@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:visamanager/core/config/app_colors.dart';
-import 'package:visamanager/core/services/auth_service.dart';
+import 'package:visamanager/features/auth/services/auth_service.dart';
 import 'package:visamanager/core/widgets/custom_dialouge.dart'; // Modern custom dialog
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {

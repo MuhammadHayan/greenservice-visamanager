@@ -31,11 +31,13 @@ class _AddUserScreenState extends State<AddUserScreen> {
   final _country = TextEditingController();
   final _paidFee = TextEditingController();
   final _remainingFee = TextEditingController();
+  final _caseStatus = TextEditingController();
 
   // Value Notifiers
   final ValueNotifier<DateTime?> _passportExpiry = ValueNotifier(null);
   final ValueNotifier<DateTime?> _cnicExpiry = ValueNotifier(null);
-  final ValueNotifier<String?> _selectedAgentId = ValueNotifier(null);
+  final ValueNotifier<DateTime?> _caseStatusDate = ValueNotifier(null);
+  final ValueNotifier<String?> _selectedAgentName = ValueNotifier(null);
 
   String? _agentType;
 
@@ -66,7 +68,9 @@ class _AddUserScreenState extends State<AddUserScreen> {
     _remainingFee.dispose();
     _passportExpiry.dispose();
     _cnicExpiry.dispose();
-    _selectedAgentId.dispose();
+    _selectedAgentName.dispose();
+    _caseStatus.dispose();
+    _caseStatusDate.dispose();
     super.dispose();
   }
 
@@ -74,6 +78,11 @@ class _AddUserScreenState extends State<AddUserScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final usersVm = ctx.read<UsersViewModel>();
+
+    // 🟩 If Office user, assign Office; otherwise selected agent name
+    final agentName = _agentType == "Office"
+        ? "Office"
+        : _selectedAgentName.value ?? "Unknown";
 
     final model = UserModel(
       id: '',
@@ -83,12 +92,14 @@ class _AddUserScreenState extends State<AddUserScreen> {
       passportExpiryDate: _passportExpiry.value!,
       cnicNumber: _cnic.text.trim(),
       cnicExpiryDate: _cnicExpiry.value!,
-      agentId: _selectedAgentId.value!,
+      agentId: agentName, // 🔹 Now storing agent NAME instead of ID
       phone: _phone.text.trim(),
       paidFee: double.tryParse(_paidFee.text.trim()) ?? 0,
       remainingFee: double.tryParse(_remainingFee.text.trim()) ?? 0,
       passportStatus: _passportStatus.text.trim(),
       country: _country.text.trim(),
+      caseStatus: _caseStatus.text.trim(),
+      caseStatusDate: _caseStatusDate.value!,
     );
 
     try {
@@ -166,7 +177,6 @@ class _AddUserScreenState extends State<AddUserScreen> {
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
                 ),
-
                 SizedBox(
                   width: w,
                   child: PhoneTextField(
@@ -175,7 +185,6 @@ class _AddUserScreenState extends State<AddUserScreen> {
                       if (v == null || v.trim().isEmpty) {
                         return 'Phone number required';
                       } else if (!RegExp(r'^[0-9]{10}$').hasMatch(v.trim())) {
-                        // ✅ Only 10 digits since prefix +92 is already there
                         return 'Enter 10-digit number';
                       }
                       return null;
@@ -193,7 +202,6 @@ class _AddUserScreenState extends State<AddUserScreen> {
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
                 ),
-
                 SizedBox(
                   width: fieldWidth,
                   child: CustomDatePickerField(
@@ -212,7 +220,6 @@ class _AddUserScreenState extends State<AddUserScreen> {
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
                 ),
-
                 SizedBox(
                   width: fieldWidth,
                   child: CustomDatePickerField(
@@ -225,13 +232,12 @@ class _AddUserScreenState extends State<AddUserScreen> {
                   width: fieldWidth,
                   child: CustomTextField(
                     controller: _passportStatus,
-                    hintText: 'Passport Status (Pending / Issued)',
+                    hintText: 'Passport Status',
                     icon: Icons.assignment_turned_in,
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
                 ),
-
                 SizedBox(
                   width: fieldWidth,
                   child: CustomTextField(
@@ -272,22 +278,42 @@ class _AddUserScreenState extends State<AddUserScreen> {
                     },
                   ),
                 ),
-
                 SizedBox(
-                  width: w,
-                  child: CustomDropdownField<String>(
-                    label: 'Assign ${_agentType ?? "Agent"}',
-                    controller: _selectedAgentId,
-                    items: filteredAgents
-                        .map(
-                          (a) => DropdownMenuItem<String>(
-                            value: a.id,
-                            child: Text(a.name),
-                          ),
-                        )
-                        .toList(),
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _caseStatus,
+                    hintText: 'Case Status',
+                    icon: Icons.work_history_rounded,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
                 ),
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomDatePickerField(
+                    label: 'Receiving date',
+                    controller: _caseStatusDate,
+                    icon: Icons.calendar_today_rounded,
+                  ),
+                ),
+
+                // 🟦 Show dropdown only if NOT Office
+                if (_agentType != "Office")
+                  SizedBox(
+                    width: w,
+                    child: CustomDropdownField<String>(
+                      label: 'Assign ${_agentType ?? "Agent"}',
+                      controller: _selectedAgentName,
+                      items: filteredAgents
+                          .map(
+                            (a) => DropdownMenuItem<String>(
+                              value: a.name, // 🔹 store name
+                              child: Text(a.name),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
 
                 Center(
                   child: Consumer<UsersViewModel>(

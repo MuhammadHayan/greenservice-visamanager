@@ -14,6 +14,8 @@ class UserModel {
   final double remainingFee;
   final String passportStatus;
   final String country;
+  final String caseStatus; // ✅ NEW FIELD
+  final DateTime caseStatusDate; // ✅ NEW FIELD
 
   UserModel({
     required this.id,
@@ -29,6 +31,8 @@ class UserModel {
     required this.remainingFee,
     required this.passportStatus,
     required this.country,
+    required this.caseStatus,
+    required this.caseStatusDate,
   });
 
   factory UserModel.fromDoc(DocumentSnapshot doc) {
@@ -55,6 +59,10 @@ class UserModel {
       remainingFee: (data['remainingFee'] ?? 0).toDouble(),
       passportStatus: data['passportStatus'] ?? '',
       country: data['country'] ?? '',
+      caseStatus: data['caseStatus'] ?? '', // ✅
+      caseStatusDate: (data['caseStatusDate'] is Timestamp)
+          ? (data['caseStatusDate'] as Timestamp).toDate()
+          : DateTime.now(), // ✅
     );
   }
 
@@ -72,6 +80,8 @@ class UserModel {
       'remainingFee': remainingFee,
       'passportStatus': passportStatus,
       'country': country,
+      'caseStatus': caseStatus, // ✅
+      'caseStatusDate': Timestamp.fromDate(caseStatusDate), // ✅
     };
   }
 
@@ -89,6 +99,8 @@ class UserModel {
     double? remainingFee,
     String? passportStatus,
     String? country,
+    String? caseStatus, // ✅
+    DateTime? caseStatusDate, // ✅
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -104,6 +116,8 @@ class UserModel {
       remainingFee: remainingFee ?? this.remainingFee,
       passportStatus: passportStatus ?? this.passportStatus,
       country: country ?? this.country,
+      caseStatus: caseStatus ?? this.caseStatus, // ✅
+      caseStatusDate: caseStatusDate ?? this.caseStatusDate, // ✅
     );
   }
 }

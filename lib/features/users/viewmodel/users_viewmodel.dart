@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:visamanager/core/services/users_service.dart';
+import 'package:visamanager/features/users/services/users_service.dart';
 import 'package:visamanager/features/users/model/user_model.dart';
 
 class UsersViewModel extends ChangeNotifier {

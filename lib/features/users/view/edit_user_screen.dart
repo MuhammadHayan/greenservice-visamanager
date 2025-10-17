@@ -39,6 +39,7 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
   late final _remainingFee = TextEditingController(
     text: widget.user.remainingFee.toString(),
   );
+  late final _caseStatus = TextEditingController(text: widget.user.caseStatus);
 
   late final ValueNotifier<DateTime?> _passportExpiry = ValueNotifier(
     widget.user.passportExpiryDate,
@@ -48,6 +49,9 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
   );
   late final ValueNotifier<String?> _selectedAgentId = ValueNotifier(
     widget.user.agentId,
+  );
+  late final ValueNotifier<DateTime?> _caseStatusDate = ValueNotifier(
+    widget.user.caseStatusDate,
   );
 
   @override
@@ -64,6 +68,9 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
     _passportExpiry.dispose();
     _cnicExpiry.dispose();
     _selectedAgentId.dispose();
+    _caseStatus.dispose();
+    _caseStatusDate.dispose();
+
     super.dispose();
   }
 
@@ -85,6 +92,8 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
       remainingFee: double.tryParse(_remainingFee.text.trim()) ?? 0,
       passportStatus: _passportStatus.text.trim(),
       country: _country.text.trim(),
+      caseStatus: _caseStatus.text.trim(),
+      caseStatusDate: _caseStatusDate.value!,
     );
 
     try {
@@ -251,6 +260,24 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
                   ),
                 ),
                 SizedBox(
+                  width: fieldWidth,
+                  child: CustomTextField(
+                    controller: _caseStatus,
+                    hintText: 'Case Status (e.g. Processing, Approved)',
+                    icon: Icons.work_history_rounded,
+                    validator: (v) => v!.isEmpty ? 'Required' : null,
+                  ),
+                ),
+                SizedBox(
+                  width: fieldWidth,
+                  child: CustomDatePickerField(
+                    label: 'Case Status Date',
+                    controller: _caseStatusDate,
+                    icon: Icons.calendar_today_rounded,
+                  ),
+                ),
+
+                SizedBox(
                   width: w,
                   child: CustomDropdownField<String>(
                     label: 'Assigned Agent',
@@ -258,7 +285,7 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
                     items: agentsVm.agents
                         .map(
                           (a) => DropdownMenuItem(
-                            value: a.id,
+                            value: a.name,
                             child: Text(a.name),
                           ),
                         )

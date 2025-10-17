@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:visamanager/features/agents/viewmodel/agents_viewmodel.dart';
 import 'package:visamanager/features/bottomvabar/viewmodel/bottom_navbar_viewmodel.dart';
+import 'package:visamanager/features/office/viewmodel/office_viewmodel.dart';
 import 'package:visamanager/features/partner_agents/viewmodel/partner_agents_viewmodel.dart';
 import 'package:visamanager/features/sub_agents/viewmodel/sub_agent_viewmodel.dart';
 import 'package:visamanager/features/users/viewmodel/users_viewmodel.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => BottomNavProvider()),
         ChangeNotifierProvider(create: (_) => PartnerAgentsProvider()),
         ChangeNotifierProvider(create: (_) => SubAgentsProvider()),
+        ChangeNotifierProvider(create: (_) => OfficeViewModel()),
       ],
       child: const MyApp(),
     ),

@@ -46,52 +46,49 @@ class _SubAgentsState extends State<SubAgents> {
 
           final agents = snapshot.data!.docs;
 
-          // ✅ Auto-select first agent if none is selected
+          // ✅ Auto-select first agent
           if (agents.isNotEmpty && provider.selectedAgentId == null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              provider.selectAgent(agents.first.id);
+              final firstAgent = agents.first;
+              provider.selectAgent(firstAgent.id, firstAgent['name']);
             });
           }
 
           if (agents.isEmpty) {
-            return const Center(
-              child: Text(
-                "No Sub Agents found.",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-              ),
-            );
+            return const Center(child: Text("No Sub Agents found."));
           }
 
           final selectedAgentId = provider.selectedAgentId;
 
           return Column(
             children: [
-              // ✅ Reusable Search Bar with working controller
+              // 🔹 Search bar
               ReusableSearchBar(
                 controller: _searchController,
                 primaryColor: AppColors.primaryColor,
                 onChanged: provider.updateSearchQuery,
               ),
 
-              // 🔹 Sub Agent Chips with Gradient
+              // 🔹 Agent chips
               SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.symmetric(
                   horizontal: width * 0.04,
                   vertical: height * 0.01,
                 ),
-                scrollDirection: Axis.horizontal,
                 child: Row(
                   children: agents.map((agent) {
                     final isSelected = selectedAgentId == agent.id;
                     return Padding(
-                      padding: EdgeInsets.symmetric(horizontal: width * 0.005),
+                      padding: EdgeInsets.symmetric(horizontal: width * 0.01),
                       child: GestureDetector(
-                        onTap: () => provider.selectAgent(agent.id),
+                        onTap: () =>
+                            provider.selectAgent(agent.id, agent['name']),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 250),
                           padding: EdgeInsets.symmetric(
                             horizontal: width * 0.04,
-                            vertical: height * 0.012,
+                            vertical: height * 0.015,
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(width * 0.06),
@@ -134,7 +131,8 @@ class _SubAgentsState extends State<SubAgents> {
                   }).toList(),
                 ),
               ),
-              // 🔹 Filtered User List
+
+              // 🔹 User list
               Expanded(
                 child: StreamBuilder<QuerySnapshot>(
                   stream: provider.getUsersForSelectedAgent(),
@@ -147,14 +145,13 @@ class _SubAgentsState extends State<SubAgents> {
                       );
                     }
 
-                    // ✅ Map + Filter users based on search query
                     final allUsers = provider.mapUsers(userSnapshot.data!);
                     final users = provider.filterUsers(allUsers);
 
                     if (users.isEmpty) {
                       return Center(
                         child: Text(
-                          "No users match your search.",
+                          "No users found for this agent.",
                           style: TextStyle(
                             fontSize: fontSize + 1,
                             color: Colors.grey[700],
@@ -165,14 +162,9 @@ class _SubAgentsState extends State<SubAgents> {
 
                     return AnimatedSwitcher(
                       duration: const Duration(milliseconds: 400),
-                      switchInCurve: Curves.easeIn,
-                      switchOutCurve: Curves.easeOut,
                       child: ListView.builder(
                         key: ValueKey(users.length),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: width * 0.04,
-                          vertical: height * 0.005,
-                        ),
+                        padding: EdgeInsets.symmetric(horizontal: width * 0.04),
                         itemCount: users.length,
                         itemBuilder: (context, index) {
                           final user = users[index];

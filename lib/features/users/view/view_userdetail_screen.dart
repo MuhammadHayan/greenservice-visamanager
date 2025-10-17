@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 import 'package:visamanager/core/config/app_colors.dart';
 import 'package:visamanager/core/config/app_responsive.dart';
 import 'package:visamanager/core/config/app_routes.dart';
 import 'package:visamanager/core/widgets/custom_appbar.dart';
 import 'package:visamanager/core/widgets/custom_dialouge.dart';
 import 'package:visamanager/core/widgets/custom_snackbar.dart';
-import 'package:visamanager/features/agents/viewmodel/agents_viewmodel.dart';
-import 'package:visamanager/features/agents/model/agent_model.dart';
 import 'package:visamanager/features/users/model/user_model.dart';
 
 class ViewUserDetailScreen extends StatefulWidget {
@@ -32,7 +29,6 @@ class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
   void initState() {
     super.initState();
 
-    // 🎬 Initialize fade-in animation
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -43,7 +39,6 @@ class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
       curve: Curves.easeInOut,
     );
 
-    // Start fade animation
     _controller.forward();
   }
 
@@ -84,10 +79,8 @@ class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
             icon: Icons.delete_forever_rounded,
             onConfirm: () async {
               try {
-                // Close the dialog before proceeding
                 Navigator.of(context).pop();
 
-                // Delete the user from Firestore
                 await FirebaseFirestore.instance
                     .collection("users")
                     .doc(widget.user.id)
@@ -118,14 +111,6 @@ class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
 
   @override
   Widget build(BuildContext context) {
-    final agentsVm = context.watch<AgentsViewModel>();
-    final agentName = agentsVm.agents
-        .firstWhere(
-          (a) => a.id == widget.user.agentId,
-          orElse: () => AgentModel(id: "", name: "Unknown", type: ''),
-        )
-        .name;
-
     final double fontSize = Responsive.isMobile(context) ? 14.0 : 16.0;
     final w = Responsive.screenWidth(context);
     final h = Responsive.screenHeight(context);
@@ -142,12 +127,12 @@ class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
             horizontal: w * 0.05,
-            vertical: h * 0.02,
+            vertical: h * 0.005,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ✅ Profile Header with Linear Gradient
+              // ✅ Profile Header
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
@@ -207,9 +192,9 @@ class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
                 ),
               ),
 
-              SizedBox(height: h * 0.03),
+              SizedBox(height: h * 0.01),
 
-              // ✅ User Details
+              // ✅ User Details Card
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
@@ -256,12 +241,25 @@ class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
                       _formatDate(widget.user.passportExpiryDate),
                       fontSize,
                     ),
+
+                    // 🟢 Highlighted statuses (only colored text)
                     _buildDetailRow(
                       "Passport Status",
                       widget.user.passportStatus,
                       fontSize,
                     ),
                     _buildDetailRow("Country", widget.user.country, fontSize),
+                    _buildDetailRow(
+                      "Case Status",
+                      widget.user.caseStatus,
+                      fontSize,
+                    ),
+
+                    _buildDetailRow(
+                      "Passport Received",
+                      _formatDate(widget.user.caseStatusDate),
+                      fontSize,
+                    ),
                     _buildDetailRow(
                       "Paid Fee",
                       "PKR ${widget.user.paidFee.toStringAsFixed(2)}",
@@ -272,13 +270,14 @@ class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
                       "PKR ${widget.user.remainingFee.toStringAsFixed(2)}",
                       fontSize,
                     ),
-                    _buildDetailRow("Agent", agentName, fontSize),
+                    _buildDetailRow("Agent", widget.user.agentId, fontSize),
                   ],
                 ),
               ),
 
-              SizedBox(height: h * 0.04),
-              // ✅ Action Buttons with Gradient Edit Button
+              SizedBox(height: h * 0.02),
+
+              // ✅ Action Buttons
               Row(
                 children: [
                   Expanded(
@@ -362,9 +361,22 @@ class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
     );
   }
 
+  /// ✅ Detail Row Builder (only text highlight for statuses)
   Widget _buildDetailRow(String label, String value, double fontSize) {
+    final normalized = value.toLowerCase();
+
+    Color getStatusColor() {
+      if (normalized.contains("pending")) return Colors.orangeAccent;
+      if (normalized.contains("approved")) return Colors.green;
+      if (normalized.contains("rejected")) return Colors.redAccent;
+      if (normalized.contains("processing")) return AppColors.primaryColor;
+      return Colors.grey[800]!;
+    }
+
+    final isStatus = label.toLowerCase().contains("status");
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -382,7 +394,11 @@ class _ViewUserDetailScreenState extends State<ViewUserDetailScreen>
           Expanded(
             child: Text(
               value.isEmpty ? "-" : value,
-              style: TextStyle(fontSize: fontSize, color: Colors.grey[800]),
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: isStatus ? FontWeight.bold : FontWeight.normal,
+                color: isStatus ? getStatusColor() : Colors.grey[800],
+              ),
             ),
           ),
         ],

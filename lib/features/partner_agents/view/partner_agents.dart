@@ -46,9 +46,11 @@ class _PartnerAgentsState extends State<PartnerAgents> {
 
           final agents = snapshot.data!.docs;
 
+          // ✅ Auto-select the first agent if none selected
           if (agents.isNotEmpty && provider.selectedAgentId == null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              provider.selectAgent(agents.first.id);
+              final firstAgent = agents.first;
+              provider.selectAgent(firstAgent.id, firstAgent['name']);
             });
           }
 
@@ -60,7 +62,7 @@ class _PartnerAgentsState extends State<PartnerAgents> {
 
           return Column(
             children: [
-              // ✅ Fixed reusable search bar
+              // ✅ Reusable Search Bar
               ReusableSearchBar(
                 controller: _searchController,
                 primaryColor: AppColors.primaryColor,
@@ -80,7 +82,8 @@ class _PartnerAgentsState extends State<PartnerAgents> {
                     return Padding(
                       padding: EdgeInsets.symmetric(horizontal: width * 0.01),
                       child: GestureDetector(
-                        onTap: () => provider.selectAgent(agent.id),
+                        onTap: () =>
+                            provider.selectAgent(agent.id, agent['name']),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 250),
                           padding: EdgeInsets.symmetric(
@@ -128,7 +131,8 @@ class _PartnerAgentsState extends State<PartnerAgents> {
                   }).toList(),
                 ),
               ),
-              // 🔹 Filtered User List
+
+              // 🔹 User List for selected agent
               Expanded(
                 child: StreamBuilder<QuerySnapshot>(
                   stream: provider.getUsersForSelectedAgent(),
@@ -141,7 +145,6 @@ class _PartnerAgentsState extends State<PartnerAgents> {
                       );
                     }
 
-                    // ✅ Filter users properly
                     final allUsers = provider.mapUsers(userSnapshot.data!);
                     final users = provider.filterUsers(allUsers);
 
