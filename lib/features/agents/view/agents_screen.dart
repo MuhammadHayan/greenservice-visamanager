@@ -47,10 +47,17 @@ class _AgentsScreenState extends State<AgentsScreen> {
             confirmColor: Colors.redAccent,
             icon: Icons.delete_forever_rounded,
             onConfirm: () async {
-              if (!mounted) return;
-              await context.read<AgentsViewModel>().deleteAgent(agentId);
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
+              // Capture what you need from context before the await
+              final messenger = ScaffoldMessenger.of(context);
+              // final navigator = Navigator.of(context);
+              final vm = context.read<AgentsViewModel>();
+
+              // Now run the async operation
+              await vm.deleteAgent(agentId);
+
+              // Use stored messenger and navigator safely
+              //navigator.pop();
+              messenger.showSnackBar(
                 SnackBar(
                   content: const Text("Agent deleted successfully"),
                   backgroundColor: Colors.redAccent,

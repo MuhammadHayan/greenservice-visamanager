@@ -5,7 +5,6 @@ import 'package:visamanager/core/config/app_responsive.dart';
 import 'package:visamanager/core/widgets/custom_appbar.dart';
 import 'package:visamanager/core/widgets/custom_button.dart';
 import 'package:visamanager/core/widgets/custom_dropdown_button.dart';
-import 'package:visamanager/core/widgets/custom_snackbar.dart';
 import 'package:visamanager/core/widgets/custom_textfield.dart';
 import 'package:visamanager/features/agents/viewmodel/agents_viewmodel.dart';
 import 'package:animate_do/animate_do.dart'; // ✅ for subtle animations
@@ -33,7 +32,12 @@ class _AddAgentScreenState extends State<AddAgentScreen> {
 
   Future<void> _onSave(BuildContext context) async {
     final vm = context.read<AgentsViewModel>();
+
     if (!_formKey.currentState!.validate()) return;
+
+    // Store everything you need from context BEFORE the await
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
 
     try {
       await vm.addAgent(
@@ -41,18 +45,21 @@ class _AddAgentScreenState extends State<AddAgentScreen> {
         agentType: _agentTypeController.value,
       );
 
-      ToastUtils.showSnackbar(
-        context: context,
-        message: 'Agent added successfully',
-        backgroundColor: Colors.green,
+      // Use messenger & navigator safely after await
+      messenger.showSnackBar(
+        SnackBar(
+          content: const Text('Agent added successfully'),
+          backgroundColor: Colors.green,
+        ),
       );
 
-      if (mounted) Navigator.of(context).pop();
+      navigator.pop();
     } catch (e) {
-      ToastUtils.showSnackbar(
-        context: context,
-        message: 'Failed to add agent. Please try again.',
-        backgroundColor: Colors.red,
+      messenger.showSnackBar(
+        SnackBar(
+          content: const Text('Failed to add agent. Please try again.'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }

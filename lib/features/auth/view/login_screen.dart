@@ -126,9 +126,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            AppColors.secondaryColor.withOpacity(0.4),
+                            AppColors.secondaryColor.withValues(alpha: 0.4),
                             Colors.white,
-                            AppColors.navbarselectediconcolor.withOpacity(0.25),
+                            AppColors.navbarselectediconcolor.withValues(
+                              alpha: 0.25,
+                            ),
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,

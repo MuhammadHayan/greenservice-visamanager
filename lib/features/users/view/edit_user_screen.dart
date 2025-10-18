@@ -5,7 +5,6 @@ import 'package:visamanager/core/widgets/custom_appbar.dart';
 import 'package:visamanager/core/widgets/custom_button.dart';
 import 'package:visamanager/core/widgets/custom_datepicker.dart';
 import 'package:visamanager/core/widgets/custom_dropdown_button.dart';
-import 'package:visamanager/core/widgets/custom_snackbar.dart';
 import 'package:visamanager/core/widgets/custom_textfield.dart';
 import 'package:visamanager/features/agents/viewmodel/agents_viewmodel.dart';
 import 'package:visamanager/features/users/model/user_model.dart';
@@ -77,7 +76,10 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
   Future<void> _onUpdate(BuildContext context) async {
     if (!_formKey.currentState!.validate()) return;
 
+    // Read what you need before the async gap
     final userVm = context.read<UsersViewModel>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
 
     final updatedUser = widget.user.copyWith(
       name: _name.text.trim(),
@@ -98,19 +100,21 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
 
     try {
       await userVm.updateUser(updatedUser);
-      if (!mounted) return;
-      ToastUtils.showSnackbar(
-        context: context,
-        message: "User updated successfully",
-        backgroundColor: Colors.green,
+
+      // Use stored references instead of context
+      messenger.showSnackBar(
+        SnackBar(
+          content: const Text("User updated successfully"),
+          backgroundColor: Colors.green,
+        ),
       );
-      Navigator.of(context).pop();
+      navigator.pop();
     } catch (_) {
-      if (!mounted) return;
-      ToastUtils.showSnackbar(
-        context: context,
-        message: "Failed to update user",
-        backgroundColor: Colors.red,
+      messenger.showSnackBar(
+        SnackBar(
+          content: const Text("Failed to update user"),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
